@@ -1,0 +1,68 @@
+import { z } from "zod";
+
+const serverEnvSchema = z.object({
+  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  DIRECT_URL: z.string().optional(),
+  AUTH_SECRET: z.string().min(1, "AUTH_SECRET is required"),
+  AUTH_GOOGLE_ID: z.string().min(1, "AUTH_GOOGLE_ID is required"),
+  AUTH_GOOGLE_SECRET: z.string().min(1, "AUTH_GOOGLE_SECRET is required"),
+  UPLOADTHING_TOKEN: z.string().min(1, "UPLOADTHING_TOKEN is required"),
+  ADMIN_EMAILS: z.string().optional().default(""),
+});
+
+const publicEnvSchema = z.object({
+  NEXT_PUBLIC_APP_URL: z
+    .string()
+    .url()
+    .optional()
+    .default("http://localhost:3000"),
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+export type PublicEnv = z.infer<typeof publicEnvSchema>;
+
+export function getPublicEnv(): PublicEnv {
+  return publicEnvSchema.parse({
+    NEXT_PUBLIC_APP_URL:
+      process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  });
+}
+
+export function getServerEnv(): ServerEnv {
+  return serverEnvSchema.parse({
+    DATABASE_URL: process.env.DATABASE_URL,
+    DIRECT_URL: process.env.DIRECT_URL,
+    AUTH_SECRET: process.env.AUTH_SECRET,
+    AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
+    AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
+    UPLOADTHING_TOKEN: process.env.UPLOADTHING_TOKEN,
+    ADMIN_EMAILS: process.env.ADMIN_EMAILS,
+  });
+}
+
+export function getDatabaseUrl(): string {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error(
+      "DATABASE_URL is missing. Add your Neon PostgreSQL connection string to .env.local or .env."
+    );
+  }
+  return url;
+}
+
+export function isDatabaseConfigured(): boolean {
+  const url = process.env.DATABASE_URL;
+  return Boolean(
+    url &&
+      !url.includes("USER:PASSWORD@HOST") &&
+      (url.startsWith("postgresql://") || url.startsWith("postgres://"))
+  );
+}
+
+export function getAdminEmails(): string[] {
+  const raw = process.env.ADMIN_EMAILS ?? "";
+  return raw
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
