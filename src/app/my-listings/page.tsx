@@ -4,10 +4,16 @@ import Link from "next/link";
 import {
   Calendar,
   CheckCircle2,
+  ExternalLink,
   MapPin,
   PlusCircle,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth-utils";
+import {
+  formatCalendarDateDisplay,
+  formatInr,
+  formatListingTypeShort,
+} from "@/lib/format";
 import { getUserListings } from "@/lib/listings-queries";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,19 +29,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 export const metadata = {
   title: "My Listings",
 };
-
-function formatInr(amount: number): string {
-  return new Intl.NumberFormat("en-IN").format(amount);
-}
-
-function formatUtcDate(date: Date): string {
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
 
 async function MyListingsContent({
   searchParams,
@@ -80,14 +73,11 @@ async function MyListingsContent({
         >
           <div className="flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-300">
             <CheckCircle2 className="size-4 shrink-0" />
-            <span>
-              Listing published live! (ID:{" "}
-              <code className="font-mono text-xs">{createdId}</code>)
-            </span>
+            <span>Listing published live!</span>
           </div>
-          <span className="text-xs text-muted-foreground">
-            Single listing view &amp; public feed arrive in Phase 5.
-          </span>
+          <Button asChild size="xs" variant="outline">
+            <Link href={`/listing/${createdId}`}>View listing</Link>
+          </Button>
         </div>
       ) : null}
 
@@ -114,7 +104,10 @@ async function MyListingsContent({
           {listings.map((listing) => (
             <Card key={listing.id} className="overflow-hidden">
               {listing.photos[0] ? (
-                <div className="relative aspect-[16/9] w-full bg-muted">
+                <Link
+                  href={`/listing/${listing.id}`}
+                  className="relative block aspect-[16/9] w-full bg-muted"
+                >
                   <Image
                     src={listing.photos[0]}
                     alt={listing.title}
@@ -122,7 +115,7 @@ async function MyListingsContent({
                     sizes="(max-width: 640px) 100vw, 480px"
                     className="object-cover"
                   />
-                </div>
+                </Link>
               ) : null}
               <CardHeader className="gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -132,9 +125,7 @@ async function MyListingsContent({
                         listing.type === "OFFERING" ? "default" : "secondary"
                       }
                     >
-                      {listing.type === "OFFERING"
-                        ? "Have room/flat"
-                        : "Need room/flatmate"}
+                      {formatListingTypeShort(listing.type)}
                     </Badge>
                     <Badge variant="outline">
                       {listing.roomType === "PRIVATE" ? "Private" : "Shared"}
@@ -152,7 +143,14 @@ async function MyListingsContent({
                     {listing.status}
                   </Badge>
                 </div>
-                <CardTitle className="line-clamp-1">{listing.title}</CardTitle>
+                <CardTitle className="line-clamp-1">
+                  <Link
+                    href={`/listing/${listing.id}`}
+                    className="hover:text-primary hover:underline"
+                  >
+                    {listing.title}
+                  </Link>
+                </CardTitle>
                 <CardDescription className="flex flex-wrap items-center gap-3 text-xs">
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="size-3.5" />
@@ -160,21 +158,29 @@ async function MyListingsContent({
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Calendar className="size-3.5" />
-                    From {formatUtcDate(listing.availableFrom)}
+                    From {formatCalendarDateDisplay(listing.availableFrom)}
                   </span>
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-lg font-bold">
-                    ₹{formatInr(listing.rent)}
-                    <span className="text-xs font-normal text-muted-foreground">
-                      /mo
+                <div className="flex items-baseline justify-between gap-2">
+                  <div>
+                    <span className="text-lg font-bold">
+                      ₹{formatInr(listing.rent)}
+                      <span className="text-xs font-normal text-muted-foreground">
+                        /mo
+                      </span>
                     </span>
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    · Deposit ₹{formatInr(listing.deposit)}
-                  </span>
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      · Deposit ₹{formatInr(listing.deposit)}
+                    </span>
+                  </div>
+                  <Button asChild size="xs" variant="ghost">
+                    <Link href={`/listing/${listing.id}`}>
+                      <span>View</span>
+                      <ExternalLink className="size-3" />
+                    </Link>
+                  </Button>
                 </div>
                 {listing.tags.length > 0 ? (
                   <div className="flex flex-wrap gap-1">

@@ -149,7 +149,7 @@ export function CreateListingForm({
     }
 
     toast.success("Your listing is live!");
-    router.push(`/my-listings?created=${encodeURIComponent(result.data.id)}`);
+    router.push(`/listing/${encodeURIComponent(result.data.id)}?published=1`);
     router.refresh();
   };
 
