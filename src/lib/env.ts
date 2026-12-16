@@ -70,3 +70,14 @@ export function getAdminEmails(): string[] {
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean);
 }
+
+export function isGoogleAuthConfigured(): boolean {
+  const id = process.env.AUTH_GOOGLE_ID?.trim();
+  const secret = process.env.AUTH_GOOGLE_SECRET?.trim();
+  return Boolean(
+    id &&
+      secret &&
+      !id.startsWith("your-google-") &&
+      !secret.startsWith("your-google-")
+  );
+}
