@@ -15,6 +15,7 @@ import {
   formatListingTypeShort,
 } from "@/lib/format";
 import { getUserListings } from "@/lib/listings-queries";
+import { OwnerListingActions } from "@/components/owner-listing-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -191,10 +192,16 @@ async function MyListingsContent({
                     ))}
                   </div>
                 ) : null}
-                <p className="text-xs text-muted-foreground">
-                  Edit, delete, and mark-as-filled controls will be wired in
-                  Phase 7.
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <OwnerListingActions
+                    listingId={listing.id}
+                    status={listing.status}
+                    size="xs"
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    Edit &amp; delete coming in Phase 7
+                  </span>
+                </div>
               </CardContent>
             </Card>
           ))}

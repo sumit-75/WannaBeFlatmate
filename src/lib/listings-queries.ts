@@ -312,3 +312,60 @@ export async function getListingDetailForViewer(
     },
   };
 }
+
+export interface RevealedListingContact {
+  whatsapp: string | null;
+  telegram: string | null;
+  isFilled: boolean;
+}
+
+export async function getListingContactForViewer(
+  listingId: string,
+  viewerId: string | null
+): Promise<RevealedListingContact | null> {
+  if (!viewerId || !isDatabaseConfigured()) {
+    return null;
+  }
+
+  const row = await prisma.listing.findUnique({
+    where: { id: listingId },
+    select: {
+      whatsapp: true,
+      telegram: true,
+      status: true,
+      user: { select: { banned: true } },
+    },
+  });
+
+  if (!row || row.user.banned) {
+    return null;
+  }
+
+  const isFilled = row.status === "FILLED";
+  return {
+    whatsapp: isFilled ? null : row.whatsapp,
+    telegram: isFilled ? null : row.telegram,
+    isFilled,
+  };
+}
+
+export async function hasUserReportedListing(
+  listingId: string,
+  userId: string | null
+): Promise<boolean> {
+  if (!userId || !isDatabaseConfigured()) {
+    return false;
+  }
+
+  const existing = await prisma.report.findUnique({
+    where: {
+      listingId_reporterId: {
+        listingId,
+        reporterId: userId,
+      },
+    },
+    select: { id: true },
+  });
+
+  return Boolean(existing);
+}

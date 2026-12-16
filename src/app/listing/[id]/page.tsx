@@ -9,15 +9,11 @@ import {
   Calendar,
   CheckCircle2,
   EyeOff,
-  Flag,
-  Lock,
   MapPin,
-  MessageCircle,
-  Send,
   Share2,
   Users,
 } from "lucide-react";
-import { getCurrentUser, type CurrentUser } from "@/lib/auth-utils";
+import { getCurrentUser } from "@/lib/auth-utils";
 import { APP_NAME, LISTING_DISCLAIMER } from "@/lib/constants";
 import { isGoogleAuthConfigured } from "@/lib/env";
 import {
@@ -31,12 +27,16 @@ import {
   getUserInitials,
 } from "@/lib/format";
 import {
+  getListingContactForViewer,
   getListingDetailForViewer,
   getPublicListingForMetadata,
+  hasUserReportedListing,
 } from "@/lib/listings-queries";
+import { ContactRevealCard } from "@/components/contact-reveal-card";
 import { ListingDetailSkeleton } from "@/components/feed-skeletons";
 import { ListingGallery } from "@/components/listing-gallery";
-import { SignInDialog } from "@/components/sign-in-dialog";
+import { OwnerListingActions } from "@/components/owner-listing-actions";
+import { ReportListingDialog } from "@/components/report-listing-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -100,76 +100,6 @@ export async function generateMetadata({
   };
 }
 
-function ContactSection({
-  listingId,
-  status,
-  hasWhatsapp,
-  hasTelegram,
-  viewer,
-  isGoogleConfigured,
-}: {
-  listingId: string;
-  status: string;
-  hasWhatsapp: boolean;
-  hasTelegram: boolean;
-  viewer: CurrentUser | null;
-  isGoogleConfigured: boolean;
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <MessageCircle className="size-4 text-primary" />
-          Contact Poster
-        </CardTitle>
-        <CardDescription>
-          {viewer
-            ? "Direct contact details reveal will activate in Phase 6."
-            : "Sign in with Google to view WhatsApp or Telegram contact details."}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {status === "FILLED" ? (
-          <div className="rounded-lg border bg-muted/50 p-3 text-xs text-muted-foreground">
-            This listing has been marked as filled.
-          </div>
-        ) : null}
-
-        {!viewer ? (
-          <SignInDialog
-            callbackUrl={`/listing/${listingId}`}
-            isGoogleConfigured={isGoogleConfigured}
-            triggerLabel="Login to see contact"
-            triggerVariant="default"
-            triggerSize="lg"
-            triggerClassName="w-full justify-center"
-          />
-        ) : (
-          <div className="flex flex-col gap-2">
-            {hasWhatsapp ? (
-              <Button variant="outline" disabled className="w-full justify-start">
-                <MessageCircle className="size-4" />
-                <span>WhatsApp available (Phase 6 reveal)</span>
-              </Button>
-            ) : null}
-            {hasTelegram ? (
-              <Button variant="outline" disabled className="w-full justify-start">
-                <Send className="size-4" />
-                <span>Telegram available (Phase 6 reveal)</span>
-              </Button>
-            ) : null}
-          </div>
-        )}
-
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <Lock className="size-3.5 shrink-0" />
-          <span>Contact info is never exposed to logged-out visitors.</span>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 async function ListingDetailContent({
   params,
   searchParams,
@@ -189,6 +119,16 @@ async function ListingDetailContent({
     notFound();
   }
 
+  const isOwner = viewer !== null && viewer.id === listing.userId;
+  const isGoogleConfigured = isGoogleAuthConfigured();
+
+  const [revealedContact, alreadyReported] = await Promise.all([
+    viewer ? getListingContactForViewer(listing.id, viewer.id) : null,
+    viewer && !isOwner
+      ? hasUserReportedListing(listing.id, viewer.id)
+      : false,
+  ]);
+
   const justPublished = resolvedSearch.published === "1";
 
   return (
@@ -206,10 +146,13 @@ async function ListingDetailContent({
             <Share2 className="size-4" />
             <span>Share</span>
           </Button>
-          <Button variant="ghost" size="sm" disabled title="Coming in Phase 6">
-            <Flag className="size-4" />
-            <span>Report</span>
-          </Button>
+          <ReportListingDialog
+            listingId={listing.id}
+            isSignedIn={viewer !== null}
+            isOwner={isOwner}
+            alreadyReported={alreadyReported}
+            isGoogleConfigured={isGoogleConfigured}
+          />
         </div>
       </div>
 
@@ -232,7 +175,8 @@ async function ListingDetailContent({
         >
           <CheckCircle2 className="size-4 shrink-0 text-primary" />
           <span>
-            This listing is marked as FILLED and is hidden from the default feed.
+            This listing is marked as FILLED and has been removed from the
+            default feed.
           </span>
         </div>
       ) : null}
@@ -334,7 +278,9 @@ async function ListingDetailContent({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">About this place / flatmate</CardTitle>
+              <CardTitle className="text-base">
+                About this place / flatmate
+              </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/90">
@@ -366,13 +312,38 @@ async function ListingDetailContent({
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
-          <ContactSection
+          {isOwner ? (
+            <Card className="border-primary/30 bg-primary/[0.03]">
+              <CardHeader>
+                <CardTitle className="text-base">Your listing</CardTitle>
+                <CardDescription>
+                  Mark this as filled once you find a flatmate so it drops out
+                  of the public feed.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-2">
+                <OwnerListingActions
+                  listingId={listing.id}
+                  status={listing.status}
+                  className="w-full justify-center"
+                />
+                <Button asChild variant="ghost" size="sm" className="w-full">
+                  <Link href="/my-listings">Manage in My Listings</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ) : null}
+
+          <ContactRevealCard
             listingId={listing.id}
+            listingTitle={listing.title}
+            area={listing.area}
             status={listing.status}
             hasWhatsapp={listing.hasWhatsapp}
             hasTelegram={listing.hasTelegram}
-            viewer={viewer}
-            isGoogleConfigured={isGoogleAuthConfigured()}
+            revealedContact={revealedContact}
+            isSignedIn={viewer !== null}
+            isGoogleConfigured={isGoogleConfigured}
           />
 
           <Card>
