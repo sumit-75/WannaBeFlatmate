@@ -165,6 +165,144 @@ export async function createListingAction(
   return { ok: true, data: { id: result.id } };
 }
 
+export async function editListingAction(
+  listingId: string,
+  input: ListingFormValues
+): Promise<ActionResult<{ id: string }>> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return {
+      ok: false,
+      error: "Please sign in with Google to edit a listing.",
+    };
+  }
+
+  if (!isDatabaseConfigured()) {
+    return { ok: false, error: "Database is not configured." };
+  }
+
+  const trimmedId = listingId.trim();
+  if (!trimmedId) {
+    return { ok: false, error: "Invalid listing ID." };
+  }
+
+  const parsed = listingFormSchema.safeParse(input);
+  if (!parsed.success) {
+    const fieldErrors = parsed.error.flatten().fieldErrors;
+    const firstIssue = parsed.error.issues[0]?.message ?? "Invalid listing data";
+    return { ok: false, error: firstIssue, fieldErrors };
+  }
+
+  const data = parsed.data;
+  const availableFromDate = parseCalendarDate(data.availableFrom);
+  if (!availableFromDate) {
+    return {
+      ok: false,
+      error: "Choose a valid move-in date.",
+      fieldErrors: { availableFrom: ["Choose a valid move-in date"] },
+    };
+  }
+
+  const normalizedWhatsapp = data.whatsapp
+    ? normalizeWhatsapp(data.whatsapp)
+    : null;
+  const normalizedTelegram = data.telegram
+    ? normalizeTelegram(data.telegram)
+    : null;
+
+  if (!normalizedWhatsapp && !normalizedTelegram) {
+    return {
+      ok: false,
+      error: "Provide at least a valid WhatsApp number or Telegram username.",
+    };
+  }
+
+  const existing = await prisma.listing.findUnique({
+    where: { id: trimmedId },
+    select: { id: true, userId: true },
+  });
+
+  if (!existing) {
+    return { ok: false, error: "Listing not found." };
+  }
+
+  if (existing.userId !== user.id) {
+    return { ok: false, error: "You can only edit your own listings." };
+  }
+
+  const uniqueTags = Array.from(
+    new Set(data.tags.map((tag) => tag.trim()).filter(Boolean))
+  );
+  const uniquePhotos = Array.from(new Set(data.photos));
+
+  await prisma.listing.update({
+    where: { id: existing.id },
+    data: {
+      type: data.type,
+      title: data.title,
+      description: data.description,
+      area: data.area,
+      rent: data.rent,
+      deposit: data.deposit,
+      roomType: data.roomType,
+      availableFrom: availableFromDate,
+      genderPreference: data.genderPreference,
+      tags: uniqueTags,
+      photos: uniquePhotos,
+      whatsapp: normalizedWhatsapp,
+      telegram: normalizedTelegram,
+    },
+  });
+
+  revalidatePath("/");
+  revalidatePath(`/listing/${existing.id}`);
+  revalidatePath("/my-listings");
+
+  return { ok: true, data: { id: existing.id } };
+}
+
+export async function deleteListingAction(
+  listingId: string
+): Promise<ActionResult> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return { ok: false, error: "Please sign in first." };
+  }
+
+  if (!isDatabaseConfigured()) {
+    return { ok: false, error: "Database is not configured." };
+  }
+
+  const trimmedId = listingId.trim();
+  if (!trimmedId) {
+    return { ok: false, error: "Invalid listing ID." };
+  }
+
+  const existing = await prisma.listing.findUnique({
+    where: { id: trimmedId },
+    select: { id: true, userId: true },
+  });
+
+  if (!existing) {
+    return { ok: false, error: "Listing not found." };
+  }
+
+  if (existing.userId !== user.id) {
+    return { ok: false, error: "You can only delete your own listings." };
+  }
+
+  await prisma.listing.delete({
+    where: { id: existing.id },
+  });
+
+  revalidatePath("/");
+  revalidatePath(`/listing/${existing.id}`);
+  revalidatePath("/my-listings");
+  revalidatePath("/admin");
+
+  return { ok: true, data: undefined };
+}
+
 const ownerStatusInputSchema = z.object({
   listingId: z.string().trim().min(1, "Listing ID is required"),
   nextStatus: z.enum(["ACTIVE", "FILLED"]),

@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { createListingAction } from "@/actions/listings";
+import { createListingAction, editListingAction } from "@/actions/listings";
 import {
   BANGALORE_AREAS,
   LISTING_DISCLAIMER,
@@ -57,17 +57,23 @@ import { Textarea } from "@/components/ui/textarea";
 
 const QUICK_AREAS = BANGALORE_AREAS.slice(0, 10);
 
-interface CreateListingFormProps {
+interface ListingFormProps {
+  mode?: "create" | "edit";
+  listingId?: string;
+  initialValues?: ListingFormValues;
   defaultDate: string;
   isUploadThingConfigured: boolean;
   disabled?: boolean;
 }
 
-export function CreateListingForm({
+export function ListingForm({
+  mode = "create",
+  listingId,
+  initialValues,
   defaultDate,
   isUploadThingConfigured,
   disabled = false,
-}: CreateListingFormProps) {
+}: ListingFormProps) {
   const router = useRouter();
   const areaListId = React.useId();
 
@@ -75,7 +81,7 @@ export function CreateListingForm({
     resolver: zodResolver(listingFormSchema),
     mode: "onTouched",
     shouldFocusError: true,
-    defaultValues: {
+    defaultValues: initialValues ?? {
       type: "OFFERING",
       title: "",
       description: "",
@@ -130,7 +136,10 @@ export function CreateListingForm({
   };
 
   const onSubmit = async (values: ListingFormValues) => {
-    const result = await createListingAction(values);
+    const result =
+      mode === "edit" && listingId
+        ? await editListingAction(listingId, values)
+        : await createListingAction(values);
 
     if (!result.ok) {
       if (result.fieldErrors) {
@@ -148,8 +157,15 @@ export function CreateListingForm({
       return;
     }
 
-    toast.success("Your listing is live!");
-    router.push(`/listing/${encodeURIComponent(result.data.id)}?published=1`);
+    if (mode === "edit") {
+      toast.success("Listing updated!");
+      router.push(`/listing/${encodeURIComponent(result.data.id)}`);
+    } else {
+      toast.success("Your listing is live!");
+      router.push(
+        `/listing/${encodeURIComponent(result.data.id)}?published=1`
+      );
+    }
     router.refresh();
   };
 
@@ -693,12 +709,16 @@ export function CreateListingForm({
             {isSubmitting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                <span>Publishing...</span>
+                <span>
+                  {mode === "edit" ? "Saving..." : "Publishing..."}
+                </span>
               </>
             ) : (
               <>
                 <Send className="size-4" />
-                <span>Publish listing</span>
+                <span>
+                  {mode === "edit" ? "Save changes" : "Publish listing"}
+                </span>
               </>
             )}
           </Button>
@@ -707,3 +727,5 @@ export function CreateListingForm({
     </Form>
   );
 }
+
+export const CreateListingForm = ListingForm;

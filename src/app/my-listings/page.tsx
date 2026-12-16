@@ -5,16 +5,20 @@ import {
   Calendar,
   CheckCircle2,
   ExternalLink,
+  EyeOff,
   MapPin,
+  Pencil,
   PlusCircle,
 } from "lucide-react";
 import { requireUser } from "@/lib/auth-utils";
+import { MAX_ACTIVE_LISTINGS_PER_USER } from "@/lib/constants";
 import {
   formatCalendarDateDisplay,
   formatInr,
   formatListingTypeShort,
 } from "@/lib/format";
 import { getUserListings } from "@/lib/listings-queries";
+import { DeleteListingDialog } from "@/components/delete-listing-dialog";
 import { OwnerListingActions } from "@/components/owner-listing-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,6 +26,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -45,18 +50,26 @@ async function MyListingsContent({
       : null;
 
   const listings = await getUserListings(user.id);
+  const activeCount = listings.filter((item) => item.status === "ACTIVE").length;
+  const filledCount = listings.filter((item) => item.status === "FILLED").length;
+  const hiddenCount = listings.filter((item) => item.status === "HIDDEN").length;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             My listings
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {listings.length} listing{listings.length === 1 ? "" : "s"} posted by{" "}
-            {user.name ?? user.email}.
-          </p>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <Badge variant="secondary">
+              Active: {activeCount}/{MAX_ACTIVE_LISTINGS_PER_USER}
+            </Badge>
+            <Badge variant="outline">Filled: {filledCount}</Badge>
+            {hiddenCount > 0 ? (
+              <Badge variant="destructive">Hidden: {hiddenCount}</Badge>
+            ) : null}
+          </div>
         </div>
 
         <Button asChild size="sm">
@@ -103,7 +116,7 @@ async function MyListingsContent({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {listings.map((listing) => (
-            <Card key={listing.id} className="overflow-hidden">
+            <Card key={listing.id} className="flex flex-col overflow-hidden">
               {listing.photos[0] ? (
                 <Link
                   href={`/listing/${listing.id}`}
@@ -163,7 +176,8 @@ async function MyListingsContent({
                   </span>
                 </CardDescription>
               </CardHeader>
-              <CardContent className="flex flex-col gap-3">
+
+              <CardContent className="flex flex-1 flex-col gap-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <div>
                     <span className="text-lg font-bold">
@@ -183,6 +197,7 @@ async function MyListingsContent({
                     </Link>
                   </Button>
                 </div>
+
                 {listing.tags.length > 0 ? (
                   <div className="flex flex-wrap gap-1">
                     {listing.tags.slice(0, 5).map((tag) => (
@@ -192,17 +207,39 @@ async function MyListingsContent({
                     ))}
                   </div>
                 ) : null}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+
+                {listing.status === "HIDDEN" ? (
+                  <div className="flex items-center gap-1.5 rounded-lg border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive">
+                    <EyeOff className="size-3.5 shrink-0" />
+                    <span>
+                      Hidden ({listing.reportCount} report
+                      {listing.reportCount === 1 ? "" : "s"}) — awaiting admin
+                      review
+                    </span>
+                  </div>
+                ) : null}
+              </CardContent>
+
+              <CardFooter className="mt-auto flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <OwnerListingActions
                     listingId={listing.id}
                     status={listing.status}
                     size="xs"
                   />
-                  <span className="text-xs text-muted-foreground">
-                    Edit &amp; delete coming in Phase 7
-                  </span>
+                  <Button asChild size="xs" variant="outline">
+                    <Link href={`/my-listings/${listing.id}/edit`}>
+                      <Pencil className="size-3" />
+                      <span>Edit</span>
+                    </Link>
+                  </Button>
                 </div>
-              </CardContent>
+                <DeleteListingDialog
+                  listingId={listing.id}
+                  listingTitle={listing.title}
+                  size="xs"
+                />
+              </CardFooter>
             </Card>
           ))}
         </div>

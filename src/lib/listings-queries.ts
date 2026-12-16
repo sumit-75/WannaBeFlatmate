@@ -369,3 +369,152 @@ export async function hasUserReportedListing(
 
   return Boolean(existing);
 }
+
+export async function getListingForEdit(id: string, userId: string) {
+  if (!isDatabaseConfigured()) {
+    return null;
+  }
+
+  const listing = await prisma.listing.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      userId: true,
+      type: true,
+      title: true,
+      description: true,
+      area: true,
+      rent: true,
+      deposit: true,
+      roomType: true,
+      availableFrom: true,
+      genderPreference: true,
+      tags: true,
+      photos: true,
+      whatsapp: true,
+      telegram: true,
+      status: true,
+    },
+  });
+
+  if (!listing || listing.userId !== userId) {
+    return null;
+  }
+
+  return listing;
+}
+
+export interface AdminModerationListing {
+  id: string;
+  title: string;
+  area: string;
+  rent: number;
+  type: ListingType;
+  roomType: RoomType;
+  status: ListingStatus;
+  reportCount: number;
+  createdAt: Date;
+  updatedAt: Date;
+  user: {
+    id: string;
+    name: string | null;
+    email: string;
+    image: string | null;
+    role: UserRole;
+    banned: boolean;
+    bannedAt: Date | null;
+  };
+  reports: Array<{
+    id: string;
+    reason: string;
+    createdAt: Date;
+    reporter: {
+      name: string | null;
+      email: string;
+    };
+  }>;
+}
+
+export interface AdminBannedUser {
+  id: string;
+  name: string | null;
+  email: string;
+  image: string | null;
+  bannedAt: Date | null;
+  _count: {
+    listings: number;
+  };
+}
+
+export interface AdminModerationData {
+  flaggedListings: AdminModerationListing[];
+  bannedUsers: AdminBannedUser[];
+}
+
+export async function getAdminModerationData(): Promise<AdminModerationData> {
+  if (!isDatabaseConfigured()) {
+    return { flaggedListings: [], bannedUsers: [] };
+  }
+
+  const [flaggedListings, bannedUsers] = await Promise.all([
+    prisma.listing.findMany({
+      where: {
+        OR: [{ status: "HIDDEN" }, { reportCount: { gt: 0 } }],
+      },
+      orderBy: [{ reportCount: "desc" }, { updatedAt: "desc" }],
+      select: {
+        id: true,
+        title: true,
+        area: true,
+        rent: true,
+        type: true,
+        roomType: true,
+        status: true,
+        reportCount: true,
+        createdAt: true,
+        updatedAt: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            image: true,
+            role: true,
+            banned: true,
+            bannedAt: true,
+          },
+        },
+        reports: {
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            reason: true,
+            createdAt: true,
+            reporter: {
+              select: {
+                name: true,
+                email: true,
+              },
+            },
+          },
+        },
+      },
+    }),
+    prisma.user.findMany({
+      where: { banned: true },
+      orderBy: { bannedAt: "desc" },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        image: true,
+        bannedAt: true,
+        _count: {
+          select: { listings: true },
+        },
+      },
+    }),
+  ]);
+
+  return { flaggedListings, bannedUsers };
+}
