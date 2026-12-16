@@ -1,23 +1,35 @@
 import "server-only";
-import { neonConfig } from "@neondatabase/serverless";
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { getDatabaseUrl } from "@/lib/env";
-
-if (typeof WebSocket !== "undefined") {
-  neonConfig.webSocketConstructor = WebSocket;
-}
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
+function isAccelerateUrl(connectionString: string): boolean {
+  return (
+    connectionString.startsWith("prisma+postgres://") ||
+    connectionString.startsWith("prisma://")
+  );
+}
+
 function createPrismaClient(): PrismaClient {
   const connectionString = getDatabaseUrl();
-  const adapter = new PrismaNeon({ connectionString });
+  const logLevels: Array<"error" | "warn"> =
+    process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"];
+
+  if (isAccelerateUrl(connectionString)) {
+    return new PrismaClient({
+      accelerateUrl: connectionString,
+      log: logLevels,
+    });
+  }
+
+  const adapter = new PrismaPg({ connectionString });
   return new PrismaClient({
     adapter,
-    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
+    log: logLevels,
   });
 }
 

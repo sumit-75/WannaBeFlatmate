@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +5,141 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ListingType {
+  OFFERING
+  SEEKING
+}
+
+enum RoomType {
+  PRIVATE
+  SHARED
+}
+
+enum GenderPreference {
+  ANY
+  MALE
+  FEMALE
+}
+
+enum ListingStatus {
+  ACTIVE
+  HIDDEN
+  FILLED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          UserRole  @default(USER)
+  banned        Boolean   @default(false)
+  bannedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+  listings Listing[]
+  reports  Report[]
+
+  @@index([banned])
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model Listing {
+  id               String           @id @default(cuid())
+  userId           String
+  type             ListingType
+  title            String
+  description      String           @db.Text
+  area             String
+  rent             Int
+  deposit          Int
+  roomType         RoomType
+  availableFrom    DateTime         @db.Date
+  genderPreference GenderPreference @default(ANY)
+  tags             String[]         @default([])
+  photos           String[]         @default([])
+  whatsapp         String?
+  telegram         String?
+  status           ListingStatus    @default(ACTIVE)
+  reportCount      Int              @default(0)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reports Report[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([status, type, roomType, genderPreference])
+  @@index([status, rent])
+  @@index([status, availableFrom])
+  @@index([area])
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@index([status, reportCount(sort: Desc)])
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  listingId  String
+  reporterId String
+  reason     String
+  createdAt  DateTime @default(now())
+
+  listing  Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporter User    @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, reporterId])
+  @@index([listingId])
+  @@index([reporterId])
 }

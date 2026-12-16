@@ -44,7 +44,7 @@ export function getDatabaseUrl(): string {
   const url = process.env.DATABASE_URL;
   if (!url) {
     throw new Error(
-      "DATABASE_URL is missing. Add your Neon PostgreSQL connection string to .env.local or .env."
+      "DATABASE_URL is missing. Add your Prisma Postgres connection string to .env.local or .env."
     );
   }
   return url;
@@ -54,8 +54,12 @@ export function isDatabaseConfigured(): boolean {
   const url = process.env.DATABASE_URL;
   return Boolean(
     url &&
-      !url.includes("USER:PASSWORD@HOST") &&
-      (url.startsWith("postgresql://") || url.startsWith("postgres://"))
+      !url.includes("USER:PASSWORD@") &&
+      !url.includes("replace-with-") &&
+      (url.startsWith("postgresql://") ||
+        url.startsWith("postgres://") ||
+        url.startsWith("prisma+postgres://") ||
+        url.startsWith("prisma://"))
   );
 }
 

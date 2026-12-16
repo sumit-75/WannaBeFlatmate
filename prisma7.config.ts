@@ -9,7 +9,7 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    // Use Neon direct (non-pooled) connection for CLI migrations when provided.
+    // Use DIRECT_URL when supplied, otherwise fall back to DATABASE_URL (Prisma Postgres).
     url: process.env["DIRECT_URL"] || process.env["DATABASE_URL"],
   },
 });

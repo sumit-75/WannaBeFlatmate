@@ -47,7 +47,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge>Phase 1 Complete</Badge>
             <Badge variant="outline">Next.js 16 + Tailwind v4 + shadcn/ui</Badge>
-            <Badge variant="outline">Prisma 7 + Neon PostgreSQL</Badge>
+            <Badge variant="outline">Prisma 7 + Prisma Postgres</Badge>
           </div>
           <h1 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
             Find your Bangalore flatmate without broker spam.
@@ -85,8 +85,8 @@ export default function HomePage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground">
-              Foundation wired with shadcn/ui, dark mode, Prisma 7, and Neon
-              adapter.
+              Foundation wired with shadcn/ui, dark mode, Prisma 7, and Prisma
+              Postgres.
             </CardContent>
           </Card>
 
