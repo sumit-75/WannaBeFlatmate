@@ -1,8 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { AlertTriangle, PlusCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { requireUser } from "@/lib/auth-utils";
-import { LISTING_DISCLAIMER } from "@/lib/constants";
+import {
+  MAX_ACTIVE_LISTINGS_PER_USER,
+  MAX_NEW_LISTINGS_PER_DAY,
+} from "@/lib/constants";
+import { isUploadThingConfigured } from "@/lib/env";
+import { getUserListingQuota } from "@/lib/listings-queries";
+import { getBangaloreTodayIso } from "@/lib/validations/listing";
+import { CreateListingForm } from "@/components/create-listing-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,47 +27,62 @@ export const metadata = {
 
 async function NewListingContent() {
   const user = await requireUser("/new");
+  const uploadConfigured = isUploadThingConfigured();
+  const defaultDate = getBangaloreTodayIso();
+  const { activeCount, dailyCount } = await getUserListingQuota(user.id);
+
+  const activeLimitReached = activeCount >= MAX_ACTIVE_LISTINGS_PER_USER;
+  const dailyLimitReached = dailyCount >= MAX_NEW_LISTINGS_PER_DAY;
+  const blockedByQuota = activeLimitReached || dailyLimitReached;
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <Badge>Authenticated</Badge>
-          <Badge variant="outline">{user.email}</Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="secondary">
+            Active listings: {activeCount}/{MAX_ACTIVE_LISTINGS_PER_USER}
+          </Badge>
+          <Badge variant="outline">
+            Posted today: {dailyCount}/{MAX_NEW_LISTINGS_PER_DAY}
+          </Badge>
         </div>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           Post a listing
         </h1>
         <p className="text-sm text-muted-foreground">
-          Signed in as {user.name ?? user.email}. Listings go live immediately.
+          Free for Bangalore flat hunters. Goes live instantly and easy to share
+          on X and WhatsApp.
         </p>
       </div>
 
-      <div
-        role="note"
-        className="flex items-start gap-2.5 rounded-lg border bg-muted/40 p-3.5 text-sm text-muted-foreground"
-      >
-        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-primary" />
-        <span>{LISTING_DISCLAIMER}</span>
-      </div>
+      {blockedByQuota ? (
+        <Card className="border-destructive/40">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-destructive">
+              <AlertCircle className="size-5" />
+              {activeLimitReached
+                ? "Active listing limit reached"
+                : "Daily posting limit reached"}
+            </CardTitle>
+            <CardDescription>
+              {activeLimitReached
+                ? `You already have ${MAX_ACTIVE_LISTINGS_PER_USER} active listings. Mark an older listing as filled or delete it before posting another.`
+                : `You have posted ${MAX_NEW_LISTINGS_PER_DAY} listings in the last 24 hours. Please try again later.`}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild size="sm">
+              <Link href="/my-listings">Manage my listings</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <PlusCircle className="size-4 text-primary" />
-            Create listing form (Phase 4)
-          </CardTitle>
-          <CardDescription>
-            Route protection verified. The full React Hook Form + Zod +
-            UploadThing listing builder will be added in Phase 4.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/">Back to home</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <CreateListingForm
+        defaultDate={defaultDate}
+        isUploadThingConfigured={uploadConfigured}
+        disabled={blockedByQuota}
+      />
     </div>
   );
 }
@@ -73,7 +95,7 @@ export default function NewListingPage() {
           <div className="flex flex-col gap-4">
             <Skeleton className="h-8 w-48" />
             <Skeleton className="h-14 w-full" />
-            <Skeleton className="h-56 w-full rounded-xl" />
+            <Skeleton className="h-72 w-full rounded-xl" />
           </div>
         }
       >

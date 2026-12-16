@@ -81,3 +81,8 @@ export function isGoogleAuthConfigured(): boolean {
       !secret.startsWith("your-google-")
   );
 }
+
+export function isUploadThingConfigured(): boolean {
+  const token = process.env.UPLOADTHING_TOKEN?.trim();
+  return Boolean(token && !token.startsWith("replace-with-"));
+}
