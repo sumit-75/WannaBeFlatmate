@@ -10,12 +10,16 @@ import {
   CheckCircle2,
   EyeOff,
   MapPin,
-  Share2,
   Users,
 } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth-utils";
-import { APP_NAME, LISTING_DISCLAIMER } from "@/lib/constants";
+import {
+  APP_NAME,
+  CREATOR_HANDLE,
+  LISTING_DISCLAIMER,
+} from "@/lib/constants";
 import { isGoogleAuthConfigured } from "@/lib/env";
+import { getSiteUrl } from "@/lib/seo";
 import {
   formatCalendarDateDisplay,
   formatGenderLabel,
@@ -37,6 +41,7 @@ import { ListingDetailSkeleton } from "@/components/feed-skeletons";
 import { ListingGallery } from "@/components/listing-gallery";
 import { OwnerListingActions } from "@/components/owner-listing-actions";
 import { ReportListingDialog } from "@/components/report-listing-dialog";
+import { ShareListingActions } from "@/components/share-listing-actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,7 +70,12 @@ export async function generateMetadata({
   const roomLabel = formatRoomTypeLabel(listing.roomType);
   const typeLabel = formatListingTypeShort(listing.type);
   const title = `₹${formatInr(listing.rent)}/mo · ${roomLabel} in ${listing.area}`;
-  const description = `${typeLabel} in ${listing.area}, Bangalore — ${listing.title}. ${listing.description.slice(0, 130)}`;
+  const cleanDescription = listing.description.replace(/\s+/g, " ").trim();
+  const excerpt =
+    cleanDescription.length > 130
+      ? `${cleanDescription.slice(0, 129).trimEnd()}…`
+      : cleanDescription;
+  const description = `${typeLabel} in ${listing.area}, Bangalore — ${listing.title}. ${excerpt}`;
 
   return {
     title,
@@ -81,21 +91,12 @@ export async function generateMetadata({
       description,
       type: "article",
       url: `/listing/${listing.id}`,
-      ...(listing.photos[0]
-        ? {
-            images: [
-              {
-                url: listing.photos[0],
-                alt: listing.title,
-              },
-            ],
-          }
-        : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | ${APP_NAME}`,
       description,
+      creator: CREATOR_HANDLE,
     },
   };
 }
@@ -121,6 +122,15 @@ async function ListingDetailContent({
 
   const isOwner = viewer !== null && viewer.id === listing.userId;
   const isGoogleConfigured = isGoogleAuthConfigured();
+  const siteUrl = getSiteUrl();
+  const shareInput = {
+    id: listing.id,
+    title: listing.title,
+    type: listing.type,
+    area: listing.area,
+    rent: listing.rent,
+    roomType: listing.roomType,
+  };
 
   const [revealedContact, alreadyReported] = await Promise.all([
     viewer ? getListingContactForViewer(listing.id, viewer.id) : null,
@@ -142,10 +152,13 @@ async function ListingDetailContent({
         </Button>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" disabled title="Coming in Phase 8">
-            <Share2 className="size-4" />
-            <span>Share</span>
-          </Button>
+          {listing.status !== "HIDDEN" ? (
+            <ShareListingActions
+              listing={shareInput}
+              siteUrl={siteUrl}
+              variant="dropdown"
+            />
+          ) : null}
           <ReportListingDialog
             listingId={listing.id}
             isSignedIn={viewer !== null}
@@ -159,12 +172,20 @@ async function ListingDetailContent({
       {justPublished ? (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-sm font-medium text-emerald-700 dark:text-emerald-300"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-sm font-medium text-emerald-700 dark:text-emerald-300"
         >
-          <CheckCircle2 className="size-4 shrink-0" />
-          <span>
-            Your listing is live! Bookmark or share this link on X and WhatsApp.
-          </span>
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="size-4 shrink-0" />
+            <span>
+              Your listing is live! Share it on X and WhatsApp to reach Bangalore
+              flat hunters faster.
+            </span>
+          </div>
+          <ShareListingActions
+            listing={shareInput}
+            siteUrl={siteUrl}
+            variant="inline"
+          />
         </div>
       ) : null}
 
@@ -345,6 +366,14 @@ async function ListingDetailContent({
             isSignedIn={viewer !== null}
             isGoogleConfigured={isGoogleConfigured}
           />
+
+          {listing.status !== "HIDDEN" ? (
+            <ShareListingActions
+              listing={shareInput}
+              siteUrl={siteUrl}
+              variant="card"
+            />
+          ) : null}
 
           <Card>
             <CardHeader>

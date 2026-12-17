@@ -22,9 +22,20 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
 
 export function getPublicEnv(): PublicEnv {
+  const configuredUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  const vercelPreviewUrl = process.env.VERCEL_URL?.trim();
+
+  const resolvedUrl = configuredUrl
+    ? configuredUrl
+    : vercelProdUrl
+      ? `https://${vercelProdUrl}`
+      : vercelPreviewUrl
+        ? `https://${vercelPreviewUrl}`
+        : "http://localhost:3000";
+
   return publicEnvSchema.parse({
-    NEXT_PUBLIC_APP_URL:
-      process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+    NEXT_PUBLIC_APP_URL: resolvedUrl.replace(/\/+$/, ""),
   });
 }
 

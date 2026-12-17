@@ -34,6 +34,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = {
   title: "My Listings",
+  robots: { index: false, follow: false },
 };
 
 async function MyListingsContent({

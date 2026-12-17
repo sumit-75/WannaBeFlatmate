@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { LISTINGS_PER_PAGE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
@@ -203,7 +204,9 @@ export async function getPublicFeedListings(
   };
 }
 
-export async function getPublicListingForMetadata(id: string) {
+export const getPublicListingForMetadata = cache(async function getPublicListingForMetadata(
+  id: string
+) {
   if (!isDatabaseConfigured()) {
     return null;
   }
@@ -218,8 +221,12 @@ export async function getPublicListingForMetadata(id: string) {
       area: true,
       rent: true,
       roomType: true,
+      availableFrom: true,
+      genderPreference: true,
+      tags: true,
       photos: true,
       status: true,
+      updatedAt: true,
       user: {
         select: { banned: true },
       },
@@ -231,7 +238,7 @@ export async function getPublicListingForMetadata(id: string) {
   }
 
   return listing;
-}
+});
 
 export async function getListingDetailForViewer(
   id: string,
@@ -517,4 +524,23 @@ export async function getAdminModerationData(): Promise<AdminModerationData> {
   ]);
 
   return { flaggedListings, bannedUsers };
+}
+
+export async function getListingsForSitemap(limit = 5000) {
+  if (!isDatabaseConfigured()) {
+    return [];
+  }
+
+  return prisma.listing.findMany({
+    where: {
+      status: "ACTIVE",
+      user: { banned: false },
+    },
+    orderBy: { updatedAt: "desc" },
+    take: limit,
+    select: {
+      id: true,
+      updatedAt: true,
+    },
+  });
 }

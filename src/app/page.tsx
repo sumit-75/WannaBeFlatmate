@@ -1,7 +1,8 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PlusCircle, SearchX } from "lucide-react";
-import { APP_TAGLINE, LISTING_DISCLAIMER } from "@/lib/constants";
+import { APP_NAME, APP_TAGLINE, LISTING_DISCLAIMER } from "@/lib/constants";
 import { getPublicFeedListings } from "@/lib/listings-queries";
 import {
   buildFeedUrl,
@@ -22,6 +23,26 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: `${APP_NAME} — Bangalore Flatmates & Rooms`,
+  },
+  description: APP_TAGLINE,
+  keywords: [
+    "Bangalore flatmates",
+    "rooms in Bangalore",
+    "flatmate finder Bangalore",
+    "Koramangala flatmate",
+    "Indiranagar flatmate",
+    "HSR Layout room",
+    "Whitefield flatmate",
+    "wannabeflatmate",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+};
 
 async function FeedSection({
   searchParams,

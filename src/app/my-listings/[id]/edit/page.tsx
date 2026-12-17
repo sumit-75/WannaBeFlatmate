@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = {
   title: "Edit Listing",
+  robots: { index: false, follow: false },
 };
 
 async function EditListingContent({
