@@ -155,13 +155,19 @@ export function ShareListingActions({
   }
 
   const buttonRow = (
-    <div className="flex flex-wrap items-center gap-2">
+    <div
+      className={
+        variant === "card"
+          ? "grid grid-cols-1 gap-2 sm:grid-cols-3"
+          : "flex flex-wrap items-center gap-2"
+      }
+    >
       <Button
         type="button"
         variant="outline"
         size="sm"
         onClick={handleCopyLink}
-        className={variant === "card" ? "flex-1" : undefined}
+        className={variant === "card" ? "w-full" : undefined}
       >
         {copied ? (
           <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -175,7 +181,7 @@ export function ShareListingActions({
         asChild
         variant="outline"
         size="sm"
-        className={variant === "card" ? "flex-1" : undefined}
+        className={variant === "card" ? "w-full" : undefined}
       >
         <a href={twitterHref} target="_blank" rel="noopener noreferrer">
           <XBrandIcon className="size-3.5" />
@@ -187,7 +193,7 @@ export function ShareListingActions({
         asChild
         variant="outline"
         size="sm"
-        className={variant === "card" ? "flex-1" : undefined}
+        className={variant === "card" ? "w-full" : undefined}
       >
         <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
           <MessageCircle className="size-3.5" />

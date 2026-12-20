@@ -10,6 +10,7 @@ import { isUploadThingConfigured } from "@/lib/env";
 import { getUserListingQuota } from "@/lib/listings-queries";
 import { getBangaloreTodayIso } from "@/lib/validations/listing";
 import { CreateListingForm } from "@/components/create-listing-form";
+import { NewListingSkeleton } from "@/components/feed-skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,10 +20,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = {
   title: "Post a Listing",
+  robots: { index: false, follow: false },
 };
 
 async function NewListingContent() {
@@ -90,15 +91,7 @@ async function NewListingContent() {
 export default function NewListingPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
-      <Suspense
-        fallback={
-          <div className="flex flex-col gap-4">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-14 w-full" />
-            <Skeleton className="h-72 w-full rounded-xl" />
-          </div>
-        }
-      >
+      <Suspense fallback={<NewListingSkeleton />}>
         <NewListingContent />
       </Suspense>
     </div>

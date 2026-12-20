@@ -19,6 +19,7 @@ import {
 } from "@/lib/format";
 import { getUserListings } from "@/lib/listings-queries";
 import { DeleteListingDialog } from "@/components/delete-listing-dialog";
+import { MyListingsSkeleton } from "@/components/feed-skeletons";
 import { OwnerListingActions } from "@/components/owner-listing-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = {
   title: "My Listings",
@@ -252,14 +252,7 @@ async function MyListingsContent({
 export default function MyListingsPage(props: PageProps<"/my-listings">) {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
-      <Suspense
-        fallback={
-          <div className="flex flex-col gap-4">
-            <Skeleton className="h-8 w-44" />
-            <Skeleton className="h-48 w-full rounded-xl" />
-          </div>
-        }
-      >
+      <Suspense fallback={<MyListingsSkeleton />}>
         <MyListingsContent searchParams={props.searchParams} />
       </Suspense>
     </div>

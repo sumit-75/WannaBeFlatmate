@@ -18,7 +18,7 @@ export function ListingGallery({ photos, title, area }: ListingGalleryProps) {
     return (
       <div className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-xl border bg-gradient-to-br from-primary/10 via-muted to-accent/30 p-6 text-center">
         <span className="inline-flex size-12 items-center justify-center rounded-full bg-background/90 text-primary shadow-xs">
-          <Home className="size-6" />
+          <Home className="size-6" aria-hidden="true" />
         </span>
         <p className="text-sm font-medium text-foreground">
           No photos uploaded for this listing

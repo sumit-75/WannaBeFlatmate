@@ -160,7 +160,7 @@ export function PhotoUploader({
                 aria-label={`Remove photo ${index + 1}`}
                 className="absolute top-2 right-2 shadow-xs"
               >
-                <Trash2 className="size-3" />
+                <Trash2 className="size-3" aria-hidden="true" />
               </Button>
             </div>
           ))}
@@ -171,7 +171,7 @@ export function PhotoUploader({
         <div
           {...rootProps}
           className={cn(
-            "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center transition-colors",
+            "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
             isDragActive
               ? "border-primary bg-primary/5"
               : "border-border bg-muted/20",
@@ -186,9 +186,9 @@ export function PhotoUploader({
           />
           <div className="inline-flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
             {isUploading ? (
-              <Loader2 className="size-5 animate-spin" />
+              <Loader2 className="size-5 animate-spin" aria-hidden="true" />
             ) : (
-              <ImagePlus className="size-5" />
+              <ImagePlus className="size-5" aria-hidden="true" />
             )}
           </div>
           <div className="flex flex-col gap-0.5">

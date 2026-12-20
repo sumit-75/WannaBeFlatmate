@@ -119,9 +119,15 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
           className="w-full md:w-auto"
         >
           <TabsList className="grid w-full grid-cols-3 md:inline-flex md:w-auto">
-            <TabsTrigger value="ALL">All</TabsTrigger>
-            <TabsTrigger value="OFFERING">Have room</TabsTrigger>
-            <TabsTrigger value="SEEKING">Need room</TabsTrigger>
+            <TabsTrigger value="ALL" className="whitespace-nowrap">
+              All
+            </TabsTrigger>
+            <TabsTrigger value="OFFERING" className="whitespace-nowrap">
+              Have room
+            </TabsTrigger>
+            <TabsTrigger value="SEEKING" className="whitespace-nowrap">
+              Need room
+            </TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -131,7 +137,10 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
             className="flex flex-1 items-center gap-2"
           >
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+              />
               <Input
                 type="search"
                 list={areaDatalistId}
@@ -439,8 +448,8 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
               size="xs"
               onClick={() => navigateWith({ q: "" })}
             >
-              Search: {filters.q}
-              <X className="size-3" />
+              <span className="sr-only">Remove </span>Search: {filters.q}
+              <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
           {filters.area ? (
@@ -450,8 +459,8 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
               size="xs"
               onClick={() => navigateWith({ area: "" })}
             >
-              Area: {filters.area}
-              <X className="size-3" />
+              <span className="sr-only">Remove </span>Area: {filters.area}
+              <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
           {filters.type !== "ALL" ? (
@@ -461,8 +470,9 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
               size="xs"
               onClick={() => navigateWith({ type: "ALL" })}
             >
+              <span className="sr-only">Remove </span>
               {filters.type === "OFFERING" ? "Have room/flat" : "Need room"}
-              <X className="size-3" />
+              <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
           {filters.roomType !== "ALL" ? (
@@ -472,8 +482,9 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
               size="xs"
               onClick={() => navigateWith({ roomType: "ALL" })}
             >
+              <span className="sr-only">Remove </span>
               {filters.roomType === "PRIVATE" ? "Private room" : "Shared room"}
-              <X className="size-3" />
+              <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
           {filters.gender !== "ALL" ? (
@@ -483,8 +494,8 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
               size="xs"
               onClick={() => navigateWith({ gender: "ALL" })}
             >
-              Gender: {filters.gender}
-              <X className="size-3" />
+              <span className="sr-only">Remove </span>Gender: {filters.gender}
+              <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
           {filters.minRent !== undefined || filters.maxRent !== undefined ? (
@@ -496,10 +507,10 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
                 navigateWith({ minRent: undefined, maxRent: undefined })
               }
             >
-              Budget:{" "}
+              <span className="sr-only">Remove </span>Budget:{" "}
               {filters.minRent !== undefined ? `₹${filters.minRent}` : "₹0"} –{" "}
               {filters.maxRent !== undefined ? `₹${filters.maxRent}` : "Any"}
-              <X className="size-3" />
+              <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
           {filters.availableBy ? (
@@ -509,8 +520,8 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
               size="xs"
               onClick={() => navigateWith({ availableBy: "" })}
             >
-              By {filters.availableBy}
-              <X className="size-3" />
+              <span className="sr-only">Remove </span>By {filters.availableBy}
+              <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
         </div>

@@ -11,8 +11,8 @@ import {
 } from "@/lib/validations/listing";
 import { ListingForm } from "@/components/create-listing-form";
 import { DeleteListingDialog } from "@/components/delete-listing-dialog";
+import { EditListingSkeleton } from "@/components/feed-skeletons";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = {
   title: "Edit Listing",
@@ -101,15 +101,7 @@ export default function EditListingPage(
 ) {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
-      <Suspense
-        fallback={
-          <div className="flex flex-col gap-4">
-            <Skeleton className="h-6 w-32" />
-            <Skeleton className="h-8 w-52" />
-            <Skeleton className="h-72 w-full rounded-xl" />
-          </div>
-        }
-      >
+      <Suspense fallback={<EditListingSkeleton />}>
         <EditListingContent params={props.params} />
       </Suspense>
     </div>

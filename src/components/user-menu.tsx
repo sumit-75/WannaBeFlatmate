@@ -82,17 +82,17 @@ export function UserMenu({ user }: { user: CurrentUser }) {
           ) : null}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild variant="destructive">
-          <form action={signOutAction} className="w-full">
+        <form action={signOutAction} className="w-full">
+          <DropdownMenuItem asChild variant="destructive">
             <button
               type="submit"
               className="flex w-full cursor-pointer items-center gap-1.5 text-left"
             >
-              <LogOut className="size-4" />
+              <LogOut className="size-4" aria-hidden="true" />
               <span>Sign out</span>
             </button>
-          </form>
-        </DropdownMenuItem>
+          </DropdownMenuItem>
+        </form>
       </DropdownMenuContent>
     </DropdownMenu>
   );

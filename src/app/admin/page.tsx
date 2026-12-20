@@ -24,6 +24,7 @@ import {
   AdminListingActions,
   UnbanUserButton,
 } from "@/components/admin-moderation-actions";
+import { AdminQueueSkeleton } from "@/components/feed-skeletons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const metadata = {
@@ -408,20 +408,7 @@ async function AdminContent() {
 export default function AdminPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
-      <Suspense
-        fallback={
-          <div className="flex flex-col gap-4">
-            <Skeleton className="h-8 w-56" />
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Skeleton className="h-20 rounded-xl" />
-              <Skeleton className="h-20 rounded-xl" />
-              <Skeleton className="h-20 rounded-xl" />
-              <Skeleton className="h-20 rounded-xl" />
-            </div>
-            <Skeleton className="h-64 w-full rounded-xl" />
-          </div>
-        }
-      >
+      <Suspense fallback={<AdminQueueSkeleton />}>
         <AdminContent />
       </Suspense>
     </div>
