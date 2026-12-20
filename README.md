@@ -2,7 +2,7 @@
 
 A free, mobile-first Bangalore flatmate & room listing board — built for techies and freshers moving to Bengaluru, with zero brokers and instant social sharing on X and WhatsApp.
 
-Built by [@sumitxcode](https://x.com/sumitxcode).
+Built by [@0xSumit_](https://x.com/0xSumit_).
 
 ---
 
