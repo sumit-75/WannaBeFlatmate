@@ -145,3 +145,30 @@
     scroll-behavior: auto !important;
   }
 }
+
+@keyframes navbar-frosted-scroll {
+  from {
+    background-color: color-mix(in oklab, var(--background) 62%, transparent);
+    border-color: color-mix(in oklab, var(--border) 40%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    box-shadow: 0 0 0 0 transparent;
+  }
+  to {
+    background-color: color-mix(in oklab, var(--background) 78%, transparent);
+    border-color: color-mix(in oklab, var(--border) 85%, transparent);
+    -webkit-backdrop-filter: blur(26px) saturate(190%);
+    backdrop-filter: blur(26px) saturate(190%);
+    box-shadow: 0 10px 32px -12px rgb(0 0 0 / 0.22);
+  }
+}
+
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .navbar-glass-scroll {
+      animation: navbar-frosted-scroll linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 80px;
+    }
+  }
+}
