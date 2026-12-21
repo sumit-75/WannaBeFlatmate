@@ -204,6 +204,48 @@ export async function getPublicFeedListings(
   };
 }
 
+export const getHeroShowcaseSummary = cache(async function getHeroShowcaseSummary() {
+  if (!isDatabaseConfigured()) {
+    return { activeCount: 0, previewListings: [] as FeedListingItem[] };
+  }
+
+  const where: Prisma.ListingWhereInput = {
+    status: "ACTIVE",
+    user: { banned: false },
+  };
+
+  const [activeCount, previewListings] = await Promise.all([
+    prisma.listing.count({ where }),
+    prisma.listing.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: 3,
+      select: {
+        id: true,
+        type: true,
+        title: true,
+        area: true,
+        rent: true,
+        deposit: true,
+        roomType: true,
+        availableFrom: true,
+        genderPreference: true,
+        tags: true,
+        photos: true,
+        createdAt: true,
+        user: {
+          select: {
+            name: true,
+            image: true,
+          },
+        },
+      },
+    }),
+  ]);
+
+  return { activeCount, previewListings };
+});
+
 export const getPublicListingForMetadata = cache(async function getPublicListingForMetadata(
   id: string
 ) {

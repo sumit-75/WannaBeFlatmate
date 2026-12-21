@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import { BANGALORE_AREAS } from "@/lib/constants";
 import {
   buildFeedUrl,
   countActiveFilters,
@@ -11,6 +10,7 @@ import {
   type FeedFilters,
 } from "@/lib/validations/feed";
 import type { GenderPreference, ListingType, RoomType } from "@/types";
+import { AreaCombobox } from "@/components/area-combobox";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,7 +39,6 @@ interface FeedFiltersBarProps {
 
 export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
   const router = useRouter();
-  const areaDatalistId = React.useId();
   const [sheetOpen, setSheetOpen] = React.useState(false);
 
   const [searchInput, setSearchInput] = React.useState(filters.q);
@@ -131,70 +130,83 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
           </TabsList>
         </Tabs>
 
-        <div className="flex items-center gap-2 md:flex-1 md:max-w-md">
-          <form
-            onSubmit={handleSearchSubmit}
-            className="flex flex-1 items-center gap-2"
-          >
-            <div className="relative flex-1">
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                type="search"
-                list={areaDatalistId}
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search by Bangalore area (e.g. Indiranagar)"
-                aria-label="Search listings by Bangalore area"
-                className="pl-8"
-              />
-            </div>
-            <Button type="submit" size="default" variant="secondary">
-              Search
-            </Button>
-          </form>
+        <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center md:max-w-2xl">
+          <AreaCombobox
+            allowAll
+            allLabel="All areas"
+            value={filters.area}
+            onChange={(nextArea) => {
+              setAreaDraft(nextArea);
+              navigateWith({ area: nextArea });
+            }}
+            className="w-full shrink-0 sm:w-44"
+          />
 
-          <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-            <SheetTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="default"
-                className="shrink-0 gap-1.5 md:hidden"
-                aria-label="Open filters"
-              >
-                <SlidersHorizontal className="size-4" />
-                <span>Filters</span>
-                {activeCount > 0 ? (
-                  <Badge className="h-4 min-w-4 px-1 text-[10px]">
-                    {activeCount}
-                  </Badge>
-                ) : null}
+          <div className="flex flex-1 items-center gap-2">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="flex flex-1 items-center gap-2"
+            >
+              <div className="relative flex-1">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+                />
+                <Input
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search area or locality..."
+                  aria-label="Search listings by Bangalore area"
+                  className="pl-8"
+                />
+              </div>
+              <Button type="submit" size="default" variant="secondary">
+                Search
               </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-80 overflow-y-auto">
-              <SheetHeader>
-                <SheetTitle>Filter listings</SheetTitle>
-                <SheetDescription>
-                  Narrow down Bangalore rooms and flatmates.
-                </SheetDescription>
-              </SheetHeader>
-              <form
-                onSubmit={handleApplySheet}
-                className="flex flex-col gap-4 px-4"
-              >
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="mobile-area">Locality</Label>
-                  <Input
-                    id="mobile-area"
-                    list={areaDatalistId}
-                    placeholder="e.g. Koramangala"
-                    value={areaDraft}
-                    onChange={(e) => setAreaDraft(e.target.value)}
-                  />
-                </div>
+            </form>
+
+            <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="default"
+                  className="shrink-0 gap-1.5 md:hidden"
+                  aria-label="Open filters"
+                >
+                  <SlidersHorizontal className="size-4" aria-hidden="true" />
+                  <span>Filters</span>
+                  {activeCount > 0 ? (
+                    <Badge className="h-4 min-w-4 px-1 text-[10px]">
+                      {activeCount}
+                    </Badge>
+                  ) : null}
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-80 overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle>Filter listings</SheetTitle>
+                  <SheetDescription>
+                    Narrow down Bangalore rooms and flatmates.
+                  </SheetDescription>
+                </SheetHeader>
+                <form
+                  onSubmit={handleApplySheet}
+                  className="flex flex-col gap-4 px-4"
+                >
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="mobile-area">Locality</Label>
+                    <AreaCombobox
+                      id="mobile-area"
+                      allowAll
+                      allowCustom
+                      allLabel="All Bangalore areas"
+                      value={areaDraft}
+                      onChange={setAreaDraft}
+                      className="w-full"
+                    />
+                  </div>
 
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="mobile-room-type">Room type</Label>
@@ -292,14 +304,9 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
               </form>
             </SheetContent>
           </Sheet>
+          </div>
         </div>
       </div>
-
-      <datalist id={areaDatalistId}>
-        {BANGALORE_AREAS.map((area) => (
-          <option key={area} value={area} />
-        ))}
-      </datalist>
 
       <div className="hidden flex-wrap items-end gap-2.5 rounded-xl border bg-card/60 p-3 md:flex">
         <div className="flex flex-col gap-1">
@@ -349,32 +356,6 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
           onSubmit={handleApplyDesktopExtra}
           className="flex flex-1 flex-wrap items-end gap-2.5"
         >
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="desktop-area" className="text-xs text-muted-foreground">
-              Area filter
-            </Label>
-            <Select
-              value={filters.area || "__ALL__"}
-              onValueChange={(val) => {
-                const nextArea = val === "__ALL__" ? "" : val;
-                setAreaDraft(nextArea);
-                navigateWith({ area: nextArea });
-              }}
-            >
-              <SelectTrigger id="desktop-area" className="w-44">
-                <SelectValue placeholder="All Bangalore" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__ALL__">All Bangalore</SelectItem>
-                {BANGALORE_AREAS.map((area) => (
-                  <SelectItem key={area} value={area}>
-                    {area}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
           <div className="flex flex-col gap-1">
             <Label htmlFor="desktop-min-rent" className="text-xs text-muted-foreground">
               Min ₹

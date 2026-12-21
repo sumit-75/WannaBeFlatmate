@@ -23,6 +23,7 @@ import {
   listingFormSchema,
   type ListingFormValues,
 } from "@/lib/validations/listing";
+import { AreaCombobox } from "@/components/area-combobox";
 import { PhotoUploader } from "@/components/photo-uploader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -75,7 +76,6 @@ export function ListingForm({
   disabled = false,
 }: ListingFormProps) {
   const router = useRouter();
-  const areaListId = React.useId();
 
   const form = useForm<ListingFormValues>({
     resolver: zodResolver(listingFormSchema),
@@ -312,23 +312,33 @@ export function ListingForm({
                 <FormItem>
                   <FormLabel>Bangalore Locality *</FormLabel>
                   <FormDescription>
-                    Type any Bangalore area or tap a quick suggestion below.
+                    Type any Bangalore area, pick from all 30 localities, or
+                    tap a quick suggestion below.
                   </FormDescription>
-                  <FormControl>
-                    <Input
-                      list={areaListId}
-                      placeholder="e.g., Koramangala, Indiranagar, HSR Layout"
-                      maxLength={80}
-                      enterKeyHint="next"
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <FormControl>
+                      <Input
+                        placeholder="e.g., Koramangala, Indiranagar, HSR Layout"
+                        maxLength={80}
+                        enterKeyHint="next"
+                        disabled={disabled || isSubmitting}
+                        {...field}
+                      />
+                    </FormControl>
+                    <AreaCombobox
+                      allowCustom
+                      value={field.value}
+                      placeholder="Pick locality"
                       disabled={disabled || isSubmitting}
-                      {...field}
+                      className="w-full shrink-0 sm:w-48"
+                      onChange={(nextArea) =>
+                        form.setValue("area", nextArea, {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        })
+                      }
                     />
-                  </FormControl>
-                  <datalist id={areaListId}>
-                    {BANGALORE_AREAS.map((area) => (
-                      <option key={area} value={area} />
-                    ))}
-                  </datalist>
+                  </div>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {QUICK_AREAS.map((area) => {
                       const active =

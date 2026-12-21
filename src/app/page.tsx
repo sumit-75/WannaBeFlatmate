@@ -13,8 +13,9 @@ import {
 import { FeedFiltersBar } from "@/components/feed-filters";
 import { FeedPagination } from "@/components/feed-pagination";
 import { FeedSectionSkeleton } from "@/components/feed-skeletons";
+import { LandingHero } from "@/components/landing-hero";
+import { LandingShowcase } from "@/components/landing-showcase";
 import { ListingCard } from "@/components/listing-card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -121,32 +122,37 @@ async function FeedSection({
 
 export default function HomePage(props: PageProps<"/">) {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8">
-      <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">All of Bangalore</Badge>
-            <Badge variant="outline">100% Free · Zero Brokers</Badge>
+    <div className="flex w-full flex-col">
+      <LandingHero />
+
+      <section
+        id="feed"
+        className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-8 pb-6 sm:pt-10"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+              Browse Bangalore listings
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Filter by intent, Bangalore locality, budget range, room type, or
+              move-in date.
+            </p>
           </div>
-          <h1 className="max-w-2xl text-[clamp(1.65rem,1.25rem+1.6vw,2.35rem)] leading-tight font-bold tracking-tight">
-            Find your Bangalore flatmate without broker spam.
-          </h1>
-          <p className="max-w-xl text-sm text-muted-foreground sm:text-base">
-            {APP_TAGLINE}
-          </p>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/new">
+              <PlusCircle className="size-4" aria-hidden="true" />
+              <span>Post a listing</span>
+            </Link>
+          </Button>
         </div>
 
-        <Button asChild className="w-full shrink-0 sm:w-auto">
-          <Link href="/new">
-            <PlusCircle className="size-4" />
-            Post a listing
-          </Link>
-        </Button>
+        <Suspense fallback={<FeedSectionSkeleton />}>
+          <FeedSection searchParams={props.searchParams} />
+        </Suspense>
       </section>
 
-      <Suspense fallback={<FeedSectionSkeleton />}>
-        <FeedSection searchParams={props.searchParams} />
-      </Suspense>
+      <LandingShowcase />
     </div>
   );
 }
