@@ -38,9 +38,9 @@ export function MobileNav({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button
-          variant="outline"
-          size="icon"
-          className="md:hidden"
+          variant="ghost"
+          size="icon-sm"
+          className="rounded-full text-zinc-200 hover:bg-white/10 hover:text-white md:hidden dark:hover:bg-white/10"
           aria-label="Open navigation menu"
         >
           <Menu className="size-4" />

@@ -34,7 +34,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
         <Button
           variant="ghost"
           size="sm"
-          className="gap-2 rounded-full pl-1 pr-2.5"
+          className="gap-2 rounded-full pl-1 pr-2.5 text-white hover:bg-white/10 hover:text-white dark:hover:bg-white/10"
           aria-label="Open account menu"
         >
           <Avatar size="sm">

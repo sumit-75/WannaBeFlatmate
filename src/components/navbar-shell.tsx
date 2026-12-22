@@ -27,16 +27,16 @@ export function NavbarShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40">
+    <header className="sticky top-3 z-40 mx-auto w-full max-w-4xl px-3 sm:px-4">
       <div
-        aria-hidden="true"
         data-scrolled={scrolled ? "true" : "false"}
         className={cn(
-          "navbar-glass-scroll pointer-events-none absolute inset-x-0 top-0 -bottom-4 bg-background/45 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,backdrop-filter] duration-300 ease-out [mask-image:linear-gradient(to_bottom,black_62%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_62%,transparent_100%)]",
-          "data-[scrolled=true]:bg-background/74 data-[scrolled=true]:backdrop-blur-2xl"
+          "navbar-glass-scroll rounded-full border border-white/15 bg-zinc-950/80 text-white shadow-[0_12px_36px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,backdrop-filter] duration-300 ease-out",
+          "data-[scrolled=true]:bg-zinc-950/90 data-[scrolled=true]:shadow-[0_18px_44px_-14px_rgba(0,0,0,0.62)] data-[scrolled=true]:backdrop-blur-2xl"
         )}
-      />
-      <div className="relative z-10">{children}</div>
+      >
+        {children}
+      </div>
     </header>
   );
 }
