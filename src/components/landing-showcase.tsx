@@ -20,9 +20,9 @@ export function LandingShowcase() {
           <span>Why {APP_NAME}</span>
         </Badge>
         <h2
-          className="max-w-2xl font-display font-medium tracking-[-0.02em] text-balance text-foreground"
+          className="max-w-2xl font-display font-normal tracking-[-0.02em] text-balance text-foreground"
           style={{
-            fontSize: "clamp(1.85rem, 1.35rem + 2vw, 2.9rem)",
+            fontSize: "clamp(1.9rem, 1.35rem + 2.1vw, 3rem)",
             lineHeight: 1.08,
           }}
         >

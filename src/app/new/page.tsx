@@ -47,7 +47,7 @@ async function NewListingContent() {
             Posted today: {dailyCount}/{MAX_NEW_LISTINGS_PER_DAY}
           </Badge>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="font-display text-3xl font-normal tracking-tight sm:text-4xl">
           Post a listing
         </h1>
         <p className="text-sm text-muted-foreground">

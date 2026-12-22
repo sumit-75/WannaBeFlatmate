@@ -131,7 +131,7 @@ export default function HomePage(props: PageProps<"/">) {
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
+            <h2 className="font-display text-2xl font-normal tracking-tight sm:text-3xl">
               Browse Bangalore listings
             </h2>
             <p className="text-sm text-muted-foreground">

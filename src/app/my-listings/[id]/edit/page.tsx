@@ -49,7 +49,7 @@ async function EditListingContent({
       </div>
 
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="font-display text-3xl font-normal tracking-tight sm:text-4xl">
           Edit listing
         </h1>
         <p className="text-sm text-muted-foreground">

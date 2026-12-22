@@ -20,7 +20,7 @@ export function Navbar() {
             <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs transition-transform duration-200 group-hover:scale-105">
               <Home className="size-4" aria-hidden="true" />
             </span>
-            <span className="truncate text-sm font-semibold tracking-tight sm:text-base">
+            <span className="truncate font-display text-base font-normal tracking-normal sm:text-lg">
               {APP_NAME}
             </span>
             <Badge variant="secondary" className="hidden sm:inline-flex">

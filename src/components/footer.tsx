@@ -4,7 +4,12 @@ export function Footer() {
   return (
     <footer className="border-t py-6">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-center text-sm text-muted-foreground sm:flex-row sm:text-left">
-        <p>{APP_NAME} — Free flatmate &amp; room listings in Bangalore.</p>
+        <p>
+          <span className="font-display text-base text-foreground">
+            {APP_NAME}
+          </span>{" "}
+          — Free flatmate &amp; room listings in Bangalore.
+        </p>
         <a
           href={CREATOR_URL}
           target="_blank"

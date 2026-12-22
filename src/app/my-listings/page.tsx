@@ -59,7 +59,7 @@ async function MyListingsContent({
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="font-display text-3xl font-normal tracking-tight sm:text-4xl">
             My listings
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-xs">

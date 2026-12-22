@@ -227,7 +227,7 @@ async function AdminContent() {
           <Badge>Admin</Badge>
           <Badge variant="outline">{access.user.email}</Badge>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="font-display text-3xl font-normal tracking-tight sm:text-4xl">
           Moderation queue
         </h1>
         <p className="text-sm text-muted-foreground">

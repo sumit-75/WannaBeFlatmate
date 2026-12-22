@@ -10,7 +10,8 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-geist-sans);
-  --font-display: var(--font-display-serif);
+  --font-display: var(--font-geist-serif-triangle);
+  --font-serif: var(--font-geist-serif-triangle);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -148,18 +149,14 @@
 
 @keyframes navbar-frosted-scroll {
   from {
-    background-color: color-mix(in oklab, var(--background) 62%, transparent);
-    border-color: color-mix(in oklab, var(--border) 40%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
-    backdrop-filter: blur(14px) saturate(150%);
-    box-shadow: 0 0 0 0 transparent;
+    background-color: color-mix(in oklab, var(--background) 42%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
+    backdrop-filter: blur(12px) saturate(145%);
   }
   to {
-    background-color: color-mix(in oklab, var(--background) 78%, transparent);
-    border-color: color-mix(in oklab, var(--border) 85%, transparent);
-    -webkit-backdrop-filter: blur(26px) saturate(190%);
-    backdrop-filter: blur(26px) saturate(190%);
-    box-shadow: 0 10px 32px -12px rgb(0 0 0 / 0.22);
+    background-color: color-mix(in oklab, var(--background) 74%, transparent);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    backdrop-filter: blur(26px) saturate(185%);
   }
 }
 

@@ -162,7 +162,12 @@ export function LandingHero() {
         }}
       />
 
-      <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-10 pb-8 text-center sm:pt-14 sm:pb-12">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-background to-transparent"
+      />
+
+      <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-12 pb-8 text-center sm:pt-14 sm:pb-12">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium text-white/95 backdrop-blur-md">
           <span
             aria-hidden="true"
@@ -172,10 +177,10 @@ export function LandingHero() {
         </span>
 
         <h1
-          className="mt-5 max-w-4xl font-display font-medium tracking-[-0.025em] text-balance text-white drop-shadow-sm"
+          className="mt-5 max-w-4xl font-display font-normal tracking-[-0.02em] text-balance text-white drop-shadow-sm"
           style={{
-            fontSize: "clamp(2.25rem, 1.45rem + 3.4vw, 4.15rem)",
-            lineHeight: 1.04,
+            fontSize: "clamp(2.35rem, 1.5rem + 3.5vw, 4.35rem)",
+            lineHeight: 1.05,
           }}
         >
           Find your Bangalore flatmate,
