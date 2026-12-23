@@ -5,7 +5,7 @@ export default function HomeLoading() {
   return (
     <div className="flex w-full flex-col gap-6">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-3 pt-4 pb-10 sm:px-4 sm:pt-6">
-        <Skeleton className="aspect-[16/9] w-full rounded-2xl sm:aspect-[21/9]" />
+        <Skeleton className="aspect-[1536/779] w-full rounded-2xl" />
         <div className="grid gap-8 lg:grid-cols-[1.2fr_0.9fr] lg:items-end">
           <div className="flex flex-col gap-4">
             <Skeleton className="h-12 w-full max-w-xl" />
