@@ -40,13 +40,13 @@ export function LandingHero() {
       <div className="mx-auto flex w-full max-w-6xl flex-col px-3 pt-4 pb-10 sm:px-4 sm:pt-6 sm:pb-14">
         <div className="relative aspect-[1536/779] w-full overflow-hidden rounded-2xl border border-border/60 bg-sky-100 shadow-sm dark:bg-zinc-900">
           <Image
-            src="/images/bangalore-skyline-pixel.jpg"
+            src="/images/bangalore-skyline-hero.jpg"
             alt="Pixel art illustration of the Bangalore skyline and green tree canopy under blue skies"
             width={1536}
             height={779}
             priority
-            sizes="(max-width: 1200px) 100vw, 1152px"
-            className="block size-full object-cover"
+            sizes="(max-width: 1200px) 100vw, 1120px"
+            className="block h-auto w-full"
           />
         </div>
 
