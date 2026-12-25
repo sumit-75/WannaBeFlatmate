@@ -32,10 +32,10 @@ export function ThemeToggle() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
-          size="icon-sm"
+          variant="outline"
+          size="icon"
           aria-label="Toggle color theme"
-          className="relative shrink-0 rounded-full text-zinc-200 hover:bg-white/10 hover:text-white dark:hover:bg-white/10"
+          className="relative shrink-0"
         >
           <Sun
             aria-hidden="true"

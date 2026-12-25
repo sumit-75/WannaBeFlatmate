@@ -14,7 +14,6 @@ import { FeedFiltersBar } from "@/components/feed-filters";
 import { FeedPagination } from "@/components/feed-pagination";
 import { FeedSectionSkeleton } from "@/components/feed-skeletons";
 import { LandingHero } from "@/components/landing-hero";
-import { LandingShowcase } from "@/components/landing-showcase";
 import { ListingCard } from "@/components/listing-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -127,7 +126,7 @@ export default function HomePage(props: PageProps<"/">) {
 
       <section
         id="feed"
-        className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-8 pb-6 sm:pt-10"
+        className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-8 pb-12 sm:pt-10 sm:pb-16"
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
@@ -151,8 +150,6 @@ export default function HomePage(props: PageProps<"/">) {
           <FeedSection searchParams={props.searchParams} />
         </Suspense>
       </section>
-
-      <LandingShowcase />
     </div>
   );
 }

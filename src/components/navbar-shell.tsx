@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 export function NavbarShell({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = React.useState(false);
+  const [pastDarkHero, setPastDarkHero] = React.useState(false);
 
   React.useEffect(() => {
     const supportsScrollTimeline =
@@ -13,30 +14,49 @@ export function NavbarShell({ children }: { children: React.ReactNode }) {
         "(animation-timeline: scroll()) and (animation-range: 0% 100%)"
       );
 
-    if (supportsScrollTimeline) {
-      return;
-    }
+    const checkState = () => {
+      if (!supportsScrollTimeline) {
+        setScrolled(window.scrollY > 16);
+      }
 
-    const onScroll = () => {
-      setScrolled(window.scrollY > 16);
+      const heroSurface =
+        document.querySelector<HTMLElement>("[data-hero-surface]");
+      setPastDarkHero(
+        heroSurface !== null && heroSurface.getBoundingClientRect().bottom <= 56
+      );
     };
 
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    checkState();
+
+    const mainEl = document.getElementById("main-content");
+    const observer = mainEl ? new MutationObserver(checkState) : null;
+    if (mainEl && observer) {
+      observer.observe(mainEl, { childList: true, subtree: true });
+    }
+
+    window.addEventListener("scroll", checkState, { passive: true });
+    window.addEventListener("resize", checkState, { passive: true });
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("scroll", checkState);
+      window.removeEventListener("resize", checkState);
+    };
   }, []);
 
   return (
-    <header className="sticky top-3 z-40 mx-auto w-full max-w-4xl px-3 sm:px-4">
+    <header
+      data-past-hero={pastDarkHero ? "true" : "false"}
+      className="sticky top-0 z-40"
+    >
       <div
+        aria-hidden="true"
         data-scrolled={scrolled ? "true" : "false"}
         className={cn(
-          "navbar-glass-scroll rounded-full border border-white/15 bg-zinc-950/80 text-white shadow-[0_12px_36px_-12px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,backdrop-filter] duration-300 ease-out",
-          "data-[scrolled=true]:bg-zinc-950/90 data-[scrolled=true]:shadow-[0_18px_44px_-14px_rgba(0,0,0,0.62)] data-[scrolled=true]:backdrop-blur-2xl"
+          "navbar-glass-scroll pointer-events-none absolute inset-x-0 top-0 -bottom-4 bg-transparent backdrop-blur-xs transition-[backdrop-filter] duration-300 ease-out [mask-image:linear-gradient(to_bottom,black_65%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_65%,transparent_100%)]",
+          "data-[scrolled=true]:backdrop-blur-2xl data-[scrolled=true]:backdrop-saturate-150"
         )}
-      >
-        {children}
-      </div>
+      />
+      <div className="relative z-10">{children}</div>
     </header>
   );
 }

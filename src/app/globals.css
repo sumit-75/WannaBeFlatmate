@@ -124,6 +124,13 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
   body {
     @apply bg-background text-foreground;
@@ -149,16 +156,14 @@
 
 @keyframes navbar-frosted-scroll {
   from {
-    background-color: rgba(14, 15, 19, 0.78);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    backdrop-filter: blur(16px) saturate(160%);
-    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.38);
+    background-color: transparent;
+    -webkit-backdrop-filter: blur(4px) saturate(110%);
+    backdrop-filter: blur(4px) saturate(110%);
   }
   to {
-    background-color: rgba(10, 11, 14, 0.9);
-    -webkit-backdrop-filter: blur(26px) saturate(190%);
-    backdrop-filter: blur(26px) saturate(190%);
-    box-shadow: 0 18px 44px -14px rgb(0 0 0 / 0.62);
+    background-color: transparent;
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
   }
 }
 
@@ -170,4 +175,24 @@
       animation-range: 0px 80px;
     }
   }
+}
+
+:root:not(.dark) body:has([data-hero-surface]) header:not([data-past-hero="true"]) {
+  --foreground: oklch(0.97 0.004 60);
+  --muted: oklch(0.24 0.02 25 / 0.85);
+  --muted-foreground: oklch(0.78 0.012 40);
+  --secondary: oklch(0.24 0.025 25 / 0.85);
+  --secondary-foreground: oklch(0.96 0.006 40);
+  --background: oklch(0.14 0.015 20 / 0.65);
+  --border: oklch(1 0 0 / 22%);
+  --input: oklch(1 0 0 / 24%);
+  --accent: oklch(0.26 0.04 25);
+  --accent-foreground: oklch(0.97 0.004 60);
+}
+
+:root:not(.dark)
+  body:has([data-hero-surface])
+  header:not([data-past-hero="true"])
+  .hero-nav-text {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
 }

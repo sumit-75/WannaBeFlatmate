@@ -1,99 +1,69 @@
-import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { getHeroShowcaseSummary } from "@/lib/listings-queries";
-import { HeroAreaBar } from "@/components/hero-area-bar";
-import { Skeleton } from "@/components/ui/skeleton";
-
-const FEATURED_LOCALITIES = [
-  "Koramangala",
-  "Indiranagar",
-  "HSR Layout",
-  "Whitefield",
-  "BTM Layout",
-  "Bellandur",
-] as const;
-
-async function ActiveListingCountLabel() {
-  const { activeCount } = await getHeroShowcaseSummary();
-  return (
-    <span>
-      {activeCount > 0
-        ? `${activeCount} live rooms & flatmate posts across Bangalore`
-        : "Browse neighborhoods across Bangalore"}
-    </span>
-  );
-}
+import { ArrowDown, PlusCircle } from "lucide-react";
+import { AsciiHeroBackground } from "@/components/ascii-hero-background";
+import { HeroFeatureShowcase } from "@/components/hero-feature-showcase";
+import { Button } from "@/components/ui/button";
 
 export function LandingHero() {
   return (
-    <section className="relative isolate overflow-hidden">
+    <section
+      data-hero-surface=""
+      className="relative isolate -mt-14 overflow-hidden border-b border-red-950/70 bg-[#060203] pt-14 text-zinc-50 dark:border-red-900/35"
+    >
+      <AsciiHeroBackground />
+
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-64 opacity-45 blur-3xl dark:opacity-20"
+        className="pointer-events-none absolute inset-x-0 top-10 h-80"
         style={{
           background:
-            "radial-gradient(ellipse 40% 60% at 15% 100%, rgba(251, 146, 60, 0.25), transparent), radial-gradient(ellipse 42% 60% at 50% 100%, rgba(250, 204, 21, 0.22), transparent), radial-gradient(ellipse 40% 60% at 85% 100%, rgba(244, 114, 182, 0.22), transparent)",
+            "radial-gradient(ellipse 68% 60% at 50% 42% in oklab, rgba(6, 2, 3, 0.84) 0%, rgba(12, 3, 5, 0.52) 55%, rgba(6, 2, 3, 0) 85%)",
         }}
       />
 
-      <div className="mx-auto flex w-full max-w-6xl flex-col px-3 pt-4 pb-10 sm:px-4 sm:pt-6 sm:pb-14">
-        <div className="relative aspect-[1536/779] w-full overflow-hidden rounded-2xl border border-border/60 bg-sky-100 shadow-sm dark:bg-zinc-900">
-          <Image
-            src="/images/bangalore-skyline-hero.jpg"
-            alt="Pixel art illustration of the Bangalore skyline and green tree canopy under blue skies"
-            width={1536}
-            height={779}
-            priority
-            sizes="(max-width: 1200px) 100vw, 1120px"
-            className="block h-auto w-full"
-          />
+      <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-12 pb-10 text-center sm:pt-16 sm:pb-14">
+        <h1
+          className="max-w-4xl font-display font-normal tracking-[-0.02em] text-balance text-zinc-50 drop-shadow-[0_2px_18px_rgba(0,0,0,0.85)]"
+          style={{
+            fontSize: "clamp(2.35rem, 1.5rem + 3.5vw, 4.35rem)",
+            lineHeight: 1.05,
+          }}
+        >
+          Find your Bangalore flatmate,
+          <br className="hidden sm:inline" /> without the broker tax
+        </h1>
+
+        <p className="mt-4 max-w-[54ch] text-pretty text-sm font-medium leading-relaxed text-zinc-300 drop-shadow-[0_1px_12px_rgba(0,0,0,0.85)] sm:text-base">
+          Post whether you have a room or need a flatmate. Browse live
+          community listings across Bangalore and connect directly on WhatsApp or
+          Telegram.
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Button
+            asChild
+            size="lg"
+            className="h-10 rounded-full bg-red-600 px-6 text-sm font-semibold text-white shadow-[0_0_28px_-4px_rgba(220,38,38,0.6)] hover:bg-red-500"
+          >
+            <a href="#feed">
+              <span>Explore Bangalore feed</span>
+              <ArrowDown className="size-4" aria-hidden="true" />
+            </a>
+          </Button>
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="h-10 rounded-full border-red-500/35 bg-black/55 px-6 text-sm font-semibold text-zinc-100 backdrop-blur-md hover:border-red-400/60 hover:bg-red-950/55 hover:text-white"
+          >
+            <Link href="/new">
+              <PlusCircle className="size-4" aria-hidden="true" />
+              <span>Post a listing free</span>
+            </Link>
+          </Button>
         </div>
 
-        <div className="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-[1.2fr_0.9fr] lg:items-end">
-          <div className="flex flex-col gap-6">
-            <h1
-              className="max-w-2xl font-sans font-semibold tracking-[-0.03em] text-balance text-foreground"
-              style={{
-                fontSize: "clamp(2.1rem, 1.45rem + 2.6vw, 3.45rem)",
-                lineHeight: 1.06,
-              }}
-            >
-              Find a room or flatmate in Bangalore,{" "}
-              <span className="font-display font-normal tracking-[-0.015em] text-[1.08em]">
-                directly
-              </span>
-            </h1>
-
-            <div className="flex flex-col gap-2.5">
-              <p className="text-xs text-muted-foreground">
-                <Suspense fallback={<Skeleton className="inline-block h-3.5 w-52 align-middle" />}>
-                  <ActiveListingCountLabel />
-                </Suspense>
-              </p>
-
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                {FEATURED_LOCALITIES.map((area) => (
-                  <Link
-                    key={area}
-                    href={`/?area=${encodeURIComponent(area)}#feed`}
-                    className="text-sm font-medium text-foreground/80 underline-offset-4 transition-colors hover:text-primary hover:underline"
-                  >
-                    {area}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-4 lg:items-start lg:justify-self-end lg:pb-0.5">
-            <p className="max-w-[42ch] text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Post your room or search in 60 seconds — free forever, zero
-              broker fees, and instant X &amp; WhatsApp sharing.
-            </p>
-            <HeroAreaBar />
-          </div>
-        </div>
+        <HeroFeatureShowcase />
       </div>
     </section>
   );
