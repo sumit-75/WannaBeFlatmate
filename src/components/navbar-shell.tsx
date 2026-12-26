@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 
 export function NavbarShell({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = React.useState(false);
-  const [pastDarkHero, setPastDarkHero] = React.useState(false);
 
   React.useEffect(() => {
     const supportsScrollTimeline =
@@ -14,40 +13,21 @@ export function NavbarShell({ children }: { children: React.ReactNode }) {
         "(animation-timeline: scroll()) and (animation-range: 0% 100%)"
       );
 
-    const checkState = () => {
-      if (!supportsScrollTimeline) {
-        setScrolled(window.scrollY > 16);
-      }
-
-      const heroSurface =
-        document.querySelector<HTMLElement>("[data-hero-surface]");
-      setPastDarkHero(
-        heroSurface !== null && heroSurface.getBoundingClientRect().bottom <= 56
-      );
-    };
-
-    checkState();
-
-    const mainEl = document.getElementById("main-content");
-    const observer = mainEl ? new MutationObserver(checkState) : null;
-    if (mainEl && observer) {
-      observer.observe(mainEl, { childList: true, subtree: true });
+    if (supportsScrollTimeline) {
+      return;
     }
 
-    window.addEventListener("scroll", checkState, { passive: true });
-    window.addEventListener("resize", checkState, { passive: true });
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("scroll", checkState);
-      window.removeEventListener("resize", checkState);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 16);
     };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <header
-      data-past-hero={pastDarkHero ? "true" : "false"}
-      className="sticky top-0 z-40"
-    >
+    <header className="sticky top-0 z-40">
       <div
         aria-hidden="true"
         data-scrolled={scrolled ? "true" : "false"}

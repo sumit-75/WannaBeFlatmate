@@ -93,7 +93,7 @@ const HIGHLIGHTS = [
 
 export function HeroFeatureShowcase() {
   return (
-    <div className="mt-10 w-full max-w-5xl overflow-hidden rounded-2xl border border-red-500/25 bg-card/95 text-left text-card-foreground shadow-[0_28px_80px_-15px_rgba(0,0,0,0.82),0_0_48px_-18px_rgba(220,38,38,0.3)] backdrop-blur-md dark:border-red-500/20 dark:bg-card/95 sm:mt-12">
+    <div className="mt-10 w-full max-w-5xl overflow-hidden rounded-2xl border border-red-500/20 bg-card/95 text-left text-card-foreground shadow-[0_28px_80px_-15px_rgba(0,0,0,0.82),0_0_48px_-18px_rgba(220,38,38,0.3)] backdrop-blur-md sm:mt-12">
       <div className="grid divide-y divide-border/80 lg:grid-cols-12 lg:divide-x lg:divide-y-0">
         <div className="p-5 sm:p-7 lg:col-span-7">
           <Tabs defaultValue="offering" className="gap-4">

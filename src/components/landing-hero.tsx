@@ -6,10 +6,7 @@ import { Button } from "@/components/ui/button";
 
 export function LandingHero() {
   return (
-    <section
-      data-hero-surface=""
-      className="relative isolate -mt-14 overflow-hidden border-b border-red-950/70 bg-[#060203] pt-14 text-zinc-50 dark:border-red-900/35"
-    >
+    <section className="relative isolate -mt-14 overflow-hidden border-b border-red-900/35 bg-[#060203] pt-14 text-zinc-50">
       <AsciiHeroBackground />
 
       <div
