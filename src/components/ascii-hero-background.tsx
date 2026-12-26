@@ -4,7 +4,6 @@ import * as React from "react";
 
 const ASCII_RAMP = " .:-=+*#%@";
 const CELL_WIDTH = 10;
-const CELL_HEIGHT = 17;
 
 interface TowerSpec {
   centerRatio: number;
@@ -29,21 +28,28 @@ function hash2D(x: number, y: number): number {
   return s - Math.floor(s);
 }
 
-function resolveColor(intensity: number, spotlightBoost: number): string {
+function resolveLightThemeColor(
+  intensity: number,
+  spotlightBoost: number
+): string {
   const boosted = Math.min(1, intensity + spotlightBoost * 0.45);
   if (boosted > 0.82) {
-    return `rgba(248, 113, 113, ${(0.48 + boosted * 0.34).toFixed(2)})`;
+    return `rgba(185, 28, 28, ${(0.38 + boosted * 0.32).toFixed(2)})`;
   }
   if (boosted > 0.56) {
-    return `rgba(220, 38, 38, ${(0.34 + boosted * 0.42).toFixed(2)})`;
+    return `rgba(200, 35, 35, ${(0.24 + boosted * 0.3).toFixed(2)})`;
   }
   if (boosted > 0.3) {
-    return `rgba(153, 27, 27, ${(0.24 + boosted * 0.44).toFixed(2)})`;
+    return `rgba(185, 28, 28, ${(0.14 + boosted * 0.22).toFixed(2)})`;
   }
-  return `rgba(92, 13, 22, ${(0.18 + boosted * 0.36).toFixed(2)})`;
+  return `rgba(153, 27, 27, ${(0.08 + boosted * 0.16).toFixed(2)})`;
 }
 
-export function AsciiHeroBackground() {
+export function AsciiHeroBackground({
+  variant = "hero",
+}: {
+  variant?: "hero" | "footer";
+}) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
@@ -64,6 +70,7 @@ export function AsciiHeroBackground() {
     );
     const finePointerQuery = window.matchMedia("(hover: hover)");
 
+    const cellHeight = variant === "footer" ? 15 : 17;
     let width = 0;
     let height = 0;
     let rafId = 0;
@@ -89,18 +96,17 @@ export function AsciiHeroBackground() {
       ctx.textBaseline = "middle";
 
       const cols = Math.ceil(width / CELL_WIDTH);
-      const rows = Math.ceil(height / CELL_HEIGHT);
+      const rows = Math.ceil(height / cellHeight);
       const spotlightRadius = Math.min(width, height) * 0.24;
 
       for (let row = 0; row < rows; row++) {
         const ny = row / Math.max(rows - 1, 1);
-        const y = row * CELL_HEIGHT + CELL_HEIGHT * 0.5;
+        const y = row * cellHeight + cellHeight * 0.5;
 
         for (let col = 0; col < cols; col++) {
           const nx = col / Math.max(cols - 1, 1);
           const x = col * CELL_WIDTH + CELL_WIDTH * 0.5;
 
-          // Undulating terrain contour wave rising in the lower 55% of the hero
           const ridgeWave =
             0.52 +
             0.09 * Math.sin(nx * 6.4 + 0.4) +
@@ -113,7 +119,6 @@ export function AsciiHeroBackground() {
           let intensity = 0;
           let glyphIndex = -1;
 
-          // Architectural skyline towers in background flank zones
           let inTower = false;
           for (const tower of SKYLINE_TOWERS) {
             const towerCenterCol = Math.round(tower.centerRatio * cols);
@@ -138,17 +143,17 @@ export function AsciiHeroBackground() {
                 hash2D(col, row) > 0.34;
 
               if (isEdge) {
-                intensity = 0.58;
-                glyphIndex = 4; // '=' / architectural outline
+                intensity = 0.62;
+                glyphIndex = 4;
               } else if (isLitWindow) {
-                intensity = 0.72 + hash2D(col + 3, row) * 0.25;
+                intensity = 0.7 + hash2D(col + 3, row) * 0.25;
                 glyphIndex = Math.min(
                   ASCII_RAMP.length - 1,
                   5 + Math.floor(hash2D(col, row + 7) * 4)
                 );
               } else {
-                intensity = 0.14;
-                glyphIndex = 1; // '.' subtle tower texture
+                intensity = 0.16;
+                glyphIndex = 1;
               }
               break;
             }
@@ -158,7 +163,7 @@ export function AsciiHeroBackground() {
             if (ny > horizonWave) {
               const depth = Math.min(1, (ny - horizonWave) / 0.26);
               const stripe = Math.sin(nx * 24 + ny * 32) * 0.5 + 0.5;
-              intensity = 0.32 + depth * 0.45 + stripe * 0.16;
+              intensity = 0.32 + depth * 0.44 + stripe * 0.16;
               glyphIndex = Math.min(
                 ASCII_RAMP.length - 1,
                 Math.floor(intensity * (ASCII_RAMP.length - 1))
@@ -166,30 +171,29 @@ export function AsciiHeroBackground() {
             } else if (ny > ridgeWave) {
               const contourDist = Math.abs(ny - ridgeWave);
               if (contourDist < 0.022) {
-                intensity = 0.78;
-                glyphIndex = 7; // '#' crisp crest line
+                intensity = 0.8;
+                glyphIndex = 7;
               } else {
                 const band =
                   (Math.sin(nx * 15 - ny * 18) +
                     Math.cos(nx * 8 + ny * 26)) *
                   0.25;
-                intensity = Math.max(0.12, 0.36 + band);
+                intensity = Math.max(0.14, 0.36 + band);
                 glyphIndex = Math.min(
                   ASCII_RAMP.length - 2,
                   Math.max(1, Math.floor(intensity * 6))
                 );
               }
             } else {
-              // Upper sky: sparse subtle red ASCII matrix dust
               const seed = hash2D(col, row);
               if (seed > 0.87) {
-                intensity = 0.16 + (seed - 0.87) * 2.2;
-                glyphIndex = seed > 0.96 ? 3 : 1 + Math.floor((seed - 0.87) * 14);
+                intensity = 0.18 + (seed - 0.87) * 2.1;
+                glyphIndex =
+                  seed > 0.96 ? 3 : 1 + Math.floor((seed - 0.87) * 14);
               }
             }
           }
 
-          // Pointer ember spotlight on hover-capable devices without reduced motion
           let spotlight = 0;
           if (currentActive > 0.01 && spotlightRadius > 0) {
             const dx = x - pointerX;
@@ -199,7 +203,7 @@ export function AsciiHeroBackground() {
               spotlight = (1 - dist / spotlightRadius) * currentActive;
               if (glyphIndex < 1) {
                 glyphIndex = 2;
-                intensity = 0.2;
+                intensity = 0.24;
               } else if (spotlight > 0.35) {
                 glyphIndex = Math.min(ASCII_RAMP.length - 1, glyphIndex + 2);
               }
@@ -210,18 +214,20 @@ export function AsciiHeroBackground() {
             continue;
           }
 
-          // Keep central hero headline & subtitle calm and highly legible
-          const centerDx = (nx - 0.5) / 0.34;
-          const centerDy = (ny - 0.22) / 0.19;
+          const fadeCenterY = variant === "footer" ? 0.38 : 0.22;
+          const fadeRadiusY = variant === "footer" ? 0.3 : 0.2;
+          const centerDx = (nx - 0.5) / 0.36;
+          const centerDy = (ny - fadeCenterY) / fadeRadiusY;
           const centerDistSq = centerDx * centerDx + centerDy * centerDy;
+          const minCenterFade = variant === "footer" ? 0.24 : 0.16;
           const centerFade =
             centerDistSq < 1
-              ? 0.22 + 0.78 * centerDistSq
+              ? minCenterFade + (1 - minCenterFade) * centerDistSq
               : 1;
 
           const char = ASCII_RAMP[glyphIndex] ?? ".";
           ctx.globalAlpha = centerFade;
-          ctx.fillStyle = resolveColor(intensity, spotlight);
+          ctx.fillStyle = resolveLightThemeColor(intensity, spotlight);
           ctx.fillText(char, x, y);
         }
       }
@@ -265,7 +271,7 @@ export function AsciiHeroBackground() {
     resizeObserver.observe(container);
     updateSize();
 
-    const heroElement = container.closest("section");
+    const interactiveHost = container.parentElement;
 
     const onPointerMove = (event: PointerEvent) => {
       if (!finePointerQuery.matches || reducedMotionQuery.matches) {
@@ -283,11 +289,11 @@ export function AsciiHeroBackground() {
       requestRedraw();
     };
 
-    if (heroElement) {
-      heroElement.addEventListener("pointermove", onPointerMove, {
+    if (interactiveHost) {
+      interactiveHost.addEventListener("pointermove", onPointerMove, {
         passive: true,
       });
-      heroElement.addEventListener("pointerleave", onPointerLeave, {
+      interactiveHost.addEventListener("pointerleave", onPointerLeave, {
         passive: true,
       });
     }
@@ -305,29 +311,29 @@ export function AsciiHeroBackground() {
     return () => {
       resizeObserver.disconnect();
       reducedMotionQuery.removeEventListener("change", onMotionChange);
-      if (heroElement) {
-        heroElement.removeEventListener("pointermove", onPointerMove);
-        heroElement.removeEventListener("pointerleave", onPointerLeave);
+      if (interactiveHost) {
+        interactiveHost.removeEventListener("pointermove", onPointerMove);
+        interactiveHost.removeEventListener("pointerleave", onPointerLeave);
       }
       if (rafId) {
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, []);
+  }, [variant]);
 
   return (
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden bg-[#060203] select-none"
+      className="pointer-events-none absolute inset-0 overflow-hidden bg-background select-none"
     >
       <div
         className="absolute inset-0"
         style={{
           backgroundImage: [
-            "radial-gradient(ellipse 85% 58% at 50% 96% in oklab, rgba(153, 27, 27, 0.44) 0%, rgba(69, 10, 10, 0.22) 48%, rgba(6, 2, 3, 0) 82%)",
-            "radial-gradient(ellipse 55% 42% at 86% 18% in oklab, rgba(127, 29, 29, 0.22) 0%, rgba(6, 2, 3, 0) 70%)",
-            "radial-gradient(ellipse 50% 42% at 14% 62% in oklab, rgba(127, 29, 29, 0.18) 0%, rgba(6, 2, 3, 0) 72%)",
+            "radial-gradient(ellipse 85% 58% at 50% 96% in oklab, rgba(200, 35, 35, 0.12) 0%, rgba(200, 35, 35, 0.04) 50%, rgba(250, 246, 240, 0) 82%)",
+            "radial-gradient(ellipse 55% 42% at 86% 18% in oklab, rgba(185, 28, 28, 0.08) 0%, rgba(250, 246, 240, 0) 70%)",
+            "radial-gradient(ellipse 50% 42% at 14% 62% in oklab, rgba(185, 28, 28, 0.07) 0%, rgba(250, 246, 240, 0) 72%)",
           ].join(", "),
         }}
       />
@@ -338,10 +344,16 @@ export function AsciiHeroBackground() {
       />
 
       <div
-        className="absolute inset-x-0 bottom-0 h-28"
+        className={
+          variant === "footer"
+            ? "absolute inset-x-0 top-0 h-20"
+            : "absolute inset-x-0 bottom-0 h-28"
+        }
         style={{
           background:
-            "linear-gradient(to bottom in oklab, rgba(6, 2, 3, 0) 0%, rgba(6, 2, 3, 0.88) 100%)",
+            variant === "footer"
+              ? "linear-gradient(to bottom in oklab, var(--background) 0%, rgba(250, 246, 240, 0) 100%)"
+              : "linear-gradient(to bottom in oklab, rgba(250, 246, 240, 0) 0%, var(--background) 100%)",
         }}
       />
     </div>

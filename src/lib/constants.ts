@@ -1,8 +1,8 @@
 export const APP_NAME = "wannabeflatmate";
 export const APP_TAGLINE =
   "Free flatmate & room listings for Bangalore — built for techies and freshers.";
-export const CREATOR_HANDLE = "@sumitxcode";
-export const CREATOR_URL = "https://x.com/sumitxcode";
+export const CREATOR_HANDLE = "@0xSumit_";
+export const CREATOR_URL = "https://x.com/0xSumit_";
 
 export const LISTING_DISCLAIMER =
   "We don't verify listings. Never send token money before visiting the place.";

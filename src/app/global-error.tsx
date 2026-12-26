@@ -16,10 +16,10 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <title>{`Something went wrong | ${APP_NAME}`}</title>
-        <meta name="color-scheme" content="dark" />
+        <meta name="color-scheme" content="light" />
       </head>
       <body
         style={{
@@ -29,8 +29,8 @@ export default function GlobalError({
           alignItems: "center",
           justifyContent: "center",
           padding: "24px",
-          backgroundColor: "#121011",
-          color: "#f5f4f4",
+          backgroundColor: "#faf6f0",
+          color: "#1e1615",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
       >

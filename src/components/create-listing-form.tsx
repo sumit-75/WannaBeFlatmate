@@ -673,7 +673,7 @@ export function ListingForm({
                 <FormItem>
                   <FormLabel>Telegram Username</FormLabel>
                   <FormDescription>
-                    Username without link (e.g. @sumitxcode)
+                    Username without link (e.g. @0xSumit_)
                   </FormDescription>
                   <FormControl>
                     <Input
@@ -681,7 +681,7 @@ export function ListingForm({
                       autoCorrect="off"
                       autoCapitalize="none"
                       spellCheck={false}
-                      placeholder="@sumitxcode"
+                      placeholder="@0xSumit_"
                       enterKeyHint="done"
                       disabled={disabled || isSubmitting}
                       {...field}
