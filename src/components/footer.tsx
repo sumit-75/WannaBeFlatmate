@@ -7,6 +7,7 @@ import {
   LISTING_DISCLAIMER,
 } from "@/lib/constants";
 import { AsciiHeroBackground } from "@/components/ascii-hero-background";
+import { BrowseFeedLink } from "@/components/browse-feed-link";
 
 const EXPLORE_LINKS = [
   { label: "Browse Bangalore feed", href: "/#feed" },
@@ -94,12 +95,18 @@ export function Footer() {
               <ul className="space-y-2 text-sm text-muted-foreground">
                 {EXPLORE_LINKS.map((link) => (
                   <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="inline-flex min-h-6 items-center transition-colors hover:text-primary"
-                    >
-                      {link.label}
-                    </Link>
+                    {link.href === "/#feed" ? (
+                      <BrowseFeedLink className="inline-flex min-h-6 items-center transition-colors hover:text-primary">
+                        {link.label}
+                      </BrowseFeedLink>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        className="inline-flex min-h-6 items-center transition-colors hover:text-primary"
+                      >
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

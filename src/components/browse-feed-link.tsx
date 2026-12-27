@@ -2,15 +2,30 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const HEADER_OFFSET_PX = 68;
+export const FEED_NAVIGATE_EVENT = "wannabeflatmate:feed-navigate";
 
-function scrollToFeed() {
+let pendingScrollToFeed = false;
+
+export function markPendingFeedScroll() {
+  pendingScrollToFeed = true;
+}
+
+function getVisibleFeedElement(): HTMLElement | null {
   if (typeof window === "undefined") {
-    return;
+    return null;
   }
-
   const target = document.getElementById("feed");
+  if (!target || target.getClientRects().length === 0) {
+    return null;
+  }
+  return target;
+}
+
+export function scrollToFeed() {
+  const target = getVisibleFeedElement();
   if (!target) {
     return;
   }
@@ -43,6 +58,7 @@ export function BrowseFeedLink({
   children,
   ...props
 }: BrowseFeedLinkProps) {
+  const router = useRouter();
   const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
@@ -67,25 +83,46 @@ export function BrowseFeedLink({
       return;
     }
 
-    const feedElement = document.getElementById("feed");
+    // Check pathname + layout visibility because Next.js <Activity> keeps `/` mounted while hidden
+    const isHomePath = window.location.pathname === "/";
+    const feedElement = isHomePath ? getVisibleFeedElement() : null;
     if (!feedElement) {
+      markPendingFeedScroll();
       onBeforeScroll?.();
       return;
     }
 
     event.preventDefault();
     onBeforeScroll?.();
-    window.history.replaceState(null, "", "#feed");
+
+    const runScroll = () => {
+      if (window.location.search.length > 0) {
+        const eventDispatched = window.dispatchEvent(
+          new CustomEvent<string>(FEED_NAVIGATE_EVENT, {
+            detail: "/#feed",
+            cancelable: true,
+          })
+        );
+        // Fallback if no FeedTransitionProvider listener handled the event
+        if (eventDispatched) {
+          router.push("/#feed", { scroll: false });
+        }
+      } else {
+        window.history.replaceState(window.history.state, "", "/#feed");
+      }
+
+      scrollToFeed();
+    };
 
     if (delayBeforeScrollMs > 0) {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
-      timerRef.current = setTimeout(scrollToFeed, delayBeforeScrollMs);
+      timerRef.current = setTimeout(runScroll, delayBeforeScrollMs);
       return;
     }
 
-    scrollToFeed();
+    runScroll();
   };
 
   return (
@@ -93,4 +130,35 @@ export function BrowseFeedLink({
       {children}
     </Link>
   );
+}
+
+export function FeedHashScroller() {
+  React.useEffect(() => {
+    if (window.location.pathname !== "/" || !pendingScrollToFeed) {
+      return;
+    }
+
+    let rafTwo = 0;
+    const rafOne = window.requestAnimationFrame(() => {
+      rafTwo = window.requestAnimationFrame(() => {
+        if (
+          window.location.pathname === "/" &&
+          pendingScrollToFeed &&
+          getVisibleFeedElement()
+        ) {
+          pendingScrollToFeed = false;
+          scrollToFeed();
+        }
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafOne);
+      if (rafTwo) {
+        window.cancelAnimationFrame(rafTwo);
+      }
+    };
+  }, []);
+
+  return null;
 }

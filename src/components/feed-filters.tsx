@@ -11,6 +11,7 @@ import {
 } from "@/lib/validations/feed";
 import type { GenderPreference, ListingType, RoomType } from "@/types";
 import { AreaCombobox } from "@/components/area-combobox";
+import { useFeedTransition } from "@/components/feed-transition";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +40,7 @@ interface FeedFiltersBarProps {
 
 export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
   const router = useRouter();
+  const feedTransition = useFeedTransition();
   const [sheetOpen, setSheetOpen] = React.useState(false);
 
   const [searchInput, setSearchInput] = React.useState(filters.q);
@@ -62,9 +64,12 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
   const activeCount = countActiveFilters(filters);
 
   const navigateWith = (overrides: Partial<FeedFilters>) => {
-    router.push(buildFeedUrl(filters, { ...overrides, page: 1 }), {
-      scroll: false,
-    });
+    const nextUrl = buildFeedUrl(filters, { ...overrides, page: 1 });
+    if (feedTransition) {
+      feedTransition.navigateFeed(nextUrl);
+      return;
+    }
+    router.push(nextUrl, { scroll: false });
   };
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -104,7 +109,12 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
 
   const handleResetAll = () => {
     setSheetOpen(false);
-    router.push(buildFeedUrl(DEFAULT_FEED_FILTERS), { scroll: false });
+    const resetUrl = buildFeedUrl(DEFAULT_FEED_FILTERS);
+    if (feedTransition) {
+      feedTransition.navigateFeed(resetUrl);
+      return;
+    }
+    router.push(resetUrl, { scroll: false });
   };
 
   return (

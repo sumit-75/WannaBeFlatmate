@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
+import { AuthErrorSkeleton } from "@/components/feed-skeletons";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata = {
   title: "Authentication Error",
@@ -75,7 +75,7 @@ async function AuthErrorContent({
 export default function AuthErrorPage(props: PageProps<"/auth/error">) {
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-12">
-      <Suspense fallback={<Skeleton className="h-44 w-full rounded-xl" />}>
+      <Suspense fallback={<AuthErrorSkeleton />}>
         <AuthErrorContent searchParams={props.searchParams} />
       </Suspense>
     </div>

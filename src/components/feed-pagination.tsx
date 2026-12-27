@@ -1,13 +1,14 @@
-import Link from "next/link";
+"use client";
+
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { buildFeedUrl, type FeedFilters } from "@/lib/validations/feed";
+import { FeedTransitionLink } from "@/components/feed-transition";
 import { Button } from "@/components/ui/button";
 import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
   PaginationItem,
-  PaginationNext,
-  PaginationPrevious,
 } from "@/components/ui/pagination";
 
 interface FeedPaginationProps {
@@ -16,7 +17,10 @@ interface FeedPaginationProps {
   totalPages: number;
 }
 
-function getPageNumbers(current: number, total: number): Array<number | "ellipsis"> {
+function getPageNumbers(
+  current: number,
+  total: number
+): Array<number | "ellipsis"> {
   if (total <= 5) {
     return Array.from({ length: total }, (_, idx) => idx + 1);
   }
@@ -50,15 +54,27 @@ export function FeedPagination({
       <PaginationContent>
         <PaginationItem>
           {currentPage > 1 ? (
-            <PaginationPrevious
-              href={buildFeedUrl(filters, { page: currentPage - 1 })}
-            />
+            <Button asChild variant="ghost" size="default" className="pl-1.5!">
+              <FeedTransitionLink
+                href={buildFeedUrl(filters, { page: currentPage - 1 })}
+                aria-label="Go to previous page"
+              >
+                <ChevronLeftIcon data-icon="inline-start" aria-hidden="true" />
+                <span className="hidden sm:block">Previous</span>
+              </FeedTransitionLink>
+            </Button>
           ) : (
-            <PaginationPrevious
-              aria-disabled="true"
-              className="pointer-events-none opacity-40"
-              href={buildFeedUrl(filters, { page: 1 })}
-            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="default"
+              disabled
+              className="pl-1.5! opacity-40"
+              aria-label="Go to previous page"
+            >
+              <ChevronLeftIcon data-icon="inline-start" aria-hidden="true" />
+              <span className="hidden sm:block">Previous</span>
+            </Button>
           )}
         </PaginationItem>
 
@@ -74,12 +90,12 @@ export function FeedPagination({
                 variant={item === currentPage ? "outline" : "ghost"}
                 size="icon"
               >
-                <Link
+                <FeedTransitionLink
                   href={buildFeedUrl(filters, { page: item })}
                   aria-current={item === currentPage ? "page" : undefined}
                 >
                   {item}
-                </Link>
+                </FeedTransitionLink>
               </Button>
             </PaginationItem>
           )
@@ -87,15 +103,27 @@ export function FeedPagination({
 
         <PaginationItem>
           {currentPage < totalPages ? (
-            <PaginationNext
-              href={buildFeedUrl(filters, { page: currentPage + 1 })}
-            />
+            <Button asChild variant="ghost" size="default" className="pr-1.5!">
+              <FeedTransitionLink
+                href={buildFeedUrl(filters, { page: currentPage + 1 })}
+                aria-label="Go to next page"
+              >
+                <span className="hidden sm:block">Next</span>
+                <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
+              </FeedTransitionLink>
+            </Button>
           ) : (
-            <PaginationNext
-              aria-disabled="true"
-              className="pointer-events-none opacity-40"
-              href={buildFeedUrl(filters, { page: totalPages })}
-            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="default"
+              disabled
+              className="pr-1.5! opacity-40"
+              aria-label="Go to next page"
+            >
+              <span className="hidden sm:block">Next</span>
+              <ChevronRightIcon data-icon="inline-end" aria-hidden="true" />
+            </Button>
           )}
         </PaginationItem>
       </PaginationContent>

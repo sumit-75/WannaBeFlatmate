@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { Home } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ListingGalleryProps {
   photos: string[];
@@ -13,6 +14,9 @@ interface ListingGalleryProps {
 
 export function ListingGallery({ photos, title, area }: ListingGalleryProps) {
   const [selectedIndex, setSelectedIndex] = React.useState(0);
+  const [loadedUrls, setLoadedUrls] = React.useState<Record<string, boolean>>(
+    {}
+  );
 
   if (photos.length === 0) {
     return (
@@ -28,11 +32,15 @@ export function ListingGallery({ photos, title, area }: ListingGalleryProps) {
     );
   }
 
-  const activePhoto = photos[selectedIndex] ?? photos[0];
+  const activePhoto = photos[selectedIndex] ?? photos[0]!;
+  const isMainLoaded = Boolean(loadedUrls[activePhoto]);
 
   return (
     <div className="flex flex-col gap-3">
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border bg-muted sm:aspect-[16/9]">
+        {!isMainLoaded ? (
+          <Skeleton className="absolute inset-0 size-full rounded-none" />
+        ) : null}
         <Image
           src={activePhoto}
           alt={`${title} photo ${selectedIndex + 1} in ${area}`}
@@ -40,7 +48,15 @@ export function ListingGallery({ photos, title, area }: ListingGalleryProps) {
           preload
           fetchPriority="high"
           sizes="(max-width: 1024px) 100vw, 720px"
-          className="object-cover"
+          onLoad={() =>
+            setLoadedUrls((prev) =>
+              prev[activePhoto] ? prev : { ...prev, [activePhoto]: true }
+            )
+          }
+          className={cn(
+            "relative z-10 object-cover transition-opacity duration-200",
+            isMainLoaded ? "opacity-100" : "opacity-0"
+          )}
         />
       </div>
 
@@ -52,6 +68,7 @@ export function ListingGallery({ photos, title, area }: ListingGalleryProps) {
         >
           {photos.map((photoUrl, idx) => {
             const isSelected = idx === selectedIndex;
+            const isThumbLoaded = Boolean(loadedUrls[photoUrl]);
             return (
               <button
                 key={photoUrl}
@@ -66,12 +83,20 @@ export function ListingGallery({ photos, title, area }: ListingGalleryProps) {
                     : "opacity-75 hover:opacity-100"
                 )}
               >
+                {!isThumbLoaded ? (
+                  <Skeleton className="absolute inset-0 size-full rounded-none" />
+                ) : null}
                 <Image
                   src={photoUrl}
                   alt={`${title} thumbnail ${idx + 1}`}
                   fill
                   sizes="150px"
-                  className="object-cover"
+                  onLoad={() =>
+                    setLoadedUrls((prev) =>
+                      prev[photoUrl] ? prev : { ...prev, [photoUrl]: true }
+                    )
+                  }
+                  className="relative z-10 object-cover"
                 />
               </button>
             );
