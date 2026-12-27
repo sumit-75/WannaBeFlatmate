@@ -51,6 +51,35 @@ export function getServerEnv(): ServerEnv {
   });
 }
 
+export function normalizePostgresConnectionString(
+  connectionString: string
+): string {
+  if (
+    !connectionString.startsWith("postgresql://") &&
+    !connectionString.startsWith("postgres://")
+  ) {
+    return connectionString;
+  }
+
+  try {
+    const url = new URL(connectionString);
+    const sslMode = url.searchParams.get("sslmode");
+    const useLibpqCompat = url.searchParams.get("uselibpqcompat");
+
+    if (
+      useLibpqCompat !== "true" &&
+      (sslMode === "prefer" || sslMode === "require" || sslMode === "verify-ca")
+    ) {
+      url.searchParams.set("sslmode", "verify-full");
+      return url.toString();
+    }
+  } catch {
+    return connectionString;
+  }
+
+  return connectionString;
+}
+
 export function getDatabaseUrl(): string {
   const url = process.env.DATABASE_URL;
   if (!url) {
@@ -58,7 +87,7 @@ export function getDatabaseUrl(): string {
       "DATABASE_URL is missing. Add your Prisma Postgres connection string to .env.local or .env."
     );
   }
-  return url;
+  return normalizePostgresConnectionString(url);
 }
 
 export function isDatabaseConfigured(): boolean {

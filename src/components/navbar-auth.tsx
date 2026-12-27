@@ -9,7 +9,9 @@ import { UserMenu } from "@/components/user-menu";
 import { Button } from "@/components/ui/button";
 
 export async function NavbarAuth() {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser({
+    allowJwtFallbackOnTransientError: true,
+  });
   const isGoogleConfigured = isGoogleAuthConfigured();
 
   return (

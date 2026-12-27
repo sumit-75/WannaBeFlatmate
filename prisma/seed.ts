@@ -8,6 +8,7 @@ import {
   RoomType,
   UserRole,
 } from "../src/generated/prisma/client";
+import { normalizePostgresConnectionString } from "../src/lib/env";
 
 loadEnvConfig(process.cwd());
 
@@ -18,7 +19,7 @@ function getConnectionUrl(): string {
       "DATABASE_URL is missing. Configure your PostgreSQL connection string in .env before running db:seed."
     );
   }
-  return url;
+  return normalizePostgresConnectionString(url);
 }
 
 function createSeedPrismaClient(): PrismaClient {
