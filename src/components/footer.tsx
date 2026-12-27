@@ -72,7 +72,7 @@ export function Footer() {
                 href={CREATOR_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-8 items-center gap-2 rounded-full border border-red-900/18 bg-card/90 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs backdrop-blur-sm transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-8 items-center gap-2 rounded-full border border-red-900/18 bg-card/95 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <XMarkIcon className="size-3.5 text-primary" />
                 <span>Built by {CREATOR_HANDLE}</span>

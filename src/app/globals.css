@@ -119,26 +119,3 @@
     scroll-behavior: auto !important;
   }
 }
-
-@keyframes navbar-frosted-scroll {
-  from {
-    background-color: transparent;
-    -webkit-backdrop-filter: blur(4px) saturate(110%);
-    backdrop-filter: blur(4px) saturate(110%);
-  }
-  to {
-    background-color: transparent;
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    backdrop-filter: blur(22px) saturate(160%);
-  }
-}
-
-@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
-  @media (prefers-reduced-motion: no-preference) {
-    .navbar-glass-scroll {
-      animation: navbar-frosted-scroll linear both;
-      animation-timeline: scroll(block root);
-      animation-range: 0px 80px;
-    }
-  }
-}

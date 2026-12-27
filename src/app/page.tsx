@@ -126,7 +126,7 @@ export default function HomePage(props: PageProps<"/">) {
 
       <section
         id="feed"
-        className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-8 pb-12 sm:pt-10 sm:pb-16"
+        className="mx-auto flex w-full max-w-6xl scroll-mt-16 flex-col gap-6 px-4 pt-8 pb-12 sm:pt-10 sm:pb-16"
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">

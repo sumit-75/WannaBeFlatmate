@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Home } from "lucide-react";
 import { APP_NAME } from "@/lib/constants";
+import { BrowseFeedLink } from "@/components/browse-feed-link";
 import { NavbarAuth } from "@/components/navbar-auth";
 import { NavbarShell } from "@/components/navbar-shell";
 import { Badge } from "@/components/ui/badge";
@@ -31,12 +32,9 @@ export function Navbar() {
             aria-label="Primary"
             className="hidden items-center gap-1 text-sm font-medium text-foreground/85 [text-shadow:0_1px_8px_rgba(250,246,240,0.8)] md:flex"
           >
-            <Link
-              href="/"
-              className="rounded-md px-2.5 py-1.5 transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground"
-            >
+            <BrowseFeedLink className="rounded-md px-2.5 py-1.5 transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground">
               Browse
-            </Link>
+            </BrowseFeedLink>
             <Link
               href="/my-listings"
               className="rounded-md px-2.5 py-1.5 transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground"

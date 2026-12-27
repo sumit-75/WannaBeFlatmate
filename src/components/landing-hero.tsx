@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowDown, PlusCircle } from "lucide-react";
 import { AsciiHeroBackground } from "@/components/ascii-hero-background";
+import { BrowseFeedLink } from "@/components/browse-feed-link";
 import { HeroFeatureShowcase } from "@/components/hero-feature-showcase";
 import { Button } from "@/components/ui/button";
 
@@ -42,16 +43,16 @@ export function LandingHero() {
             size="lg"
             className="h-10 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_12px_28px_-6px_rgba(185,28,28,0.45)] hover:bg-primary/90"
           >
-            <a href="#feed">
+            <BrowseFeedLink>
               <span>Explore Bangalore feed</span>
               <ArrowDown className="size-4" aria-hidden="true" />
-            </a>
+            </BrowseFeedLink>
           </Button>
           <Button
             asChild
             size="lg"
             variant="outline"
-            className="h-10 rounded-full border-red-900/20 bg-card/85 px-6 text-sm font-semibold text-foreground shadow-xs backdrop-blur-md hover:border-primary/45 hover:bg-card"
+            className="h-10 rounded-full border-red-900/20 bg-card/95 px-6 text-sm font-semibold text-foreground shadow-xs hover:border-primary/45 hover:bg-card"
           >
             <Link href="/new">
               <PlusCircle className="size-4 text-primary" aria-hidden="true" />

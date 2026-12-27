@@ -7,18 +7,9 @@ export function NavbarShell({ children }: { children: React.ReactNode }) {
   const [scrolled, setScrolled] = React.useState(false);
 
   React.useEffect(() => {
-    const supportsScrollTimeline =
-      typeof CSS !== "undefined" &&
-      CSS.supports(
-        "(animation-timeline: scroll()) and (animation-range: 0% 100%)"
-      );
-
-    if (supportsScrollTimeline) {
-      return;
-    }
-
     const onScroll = () => {
-      setScrolled(window.scrollY > 16);
+      const next = window.scrollY > 16;
+      setScrolled((prev) => (prev === next ? prev : next));
     };
 
     onScroll();
@@ -32,8 +23,8 @@ export function NavbarShell({ children }: { children: React.ReactNode }) {
         aria-hidden="true"
         data-scrolled={scrolled ? "true" : "false"}
         className={cn(
-          "navbar-glass-scroll pointer-events-none absolute inset-x-0 top-0 -bottom-4 bg-transparent backdrop-blur-xs transition-[backdrop-filter] duration-300 ease-out [mask-image:linear-gradient(to_bottom,black_65%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_65%,transparent_100%)]",
-          "data-[scrolled=true]:backdrop-blur-2xl data-[scrolled=true]:backdrop-saturate-150"
+          "pointer-events-none absolute inset-0 bg-background/88 opacity-0 shadow-[0_6px_20px_-10px_rgba(30,22,21,0.12)] backdrop-blur-xs transition-opacity duration-200 ease-out",
+          "data-[scrolled=true]:opacity-100"
         )}
       />
       <div className="relative z-10">{children}</div>

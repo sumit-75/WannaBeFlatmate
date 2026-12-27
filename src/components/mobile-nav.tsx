@@ -13,6 +13,7 @@ import {
 import { signOutAction } from "@/actions/auth";
 import type { CurrentUser } from "@/lib/auth-utils";
 import { APP_NAME } from "@/lib/constants";
+import { BrowseFeedLink } from "@/components/browse-feed-link";
 import { SignInDialog } from "@/components/sign-in-dialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -60,16 +61,14 @@ export function MobileNav({
         </SheetHeader>
 
         <div className="flex flex-col gap-2 px-4">
-          <Button
-            asChild
-            variant="ghost"
-            className="justify-start"
-            onClick={() => setOpen(false)}
-          >
-            <Link href="/">
+          <Button asChild variant="ghost" className="justify-start">
+            <BrowseFeedLink
+              onBeforeScroll={() => setOpen(false)}
+              delayBeforeScrollMs={200}
+            >
               <Home className="size-4" />
               Browse listings
-            </Link>
+            </BrowseFeedLink>
           </Button>
           <Button
             asChild

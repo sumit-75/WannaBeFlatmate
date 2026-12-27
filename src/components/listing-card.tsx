@@ -36,7 +36,7 @@ export function ListingCard({ listing, index }: ListingCardProps) {
       href={`/listing/${listing.id}`}
       className="group block rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <Card className="h-full gap-0 py-0 transition-all duration-150 group-hover:-translate-y-0.5 group-hover:ring-primary/40">
+      <Card className="h-full gap-0 py-0 contain-[layout_style_paint] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:ring-primary/40">
         <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-xl bg-muted">
           {coverPhoto ? (
             <Image
@@ -69,7 +69,7 @@ export function ListingCard({ listing, index }: ListingCardProps) {
             {listing.photos.length > 1 ? (
               <Badge
                 variant="secondary"
-                className="bg-background/85 text-foreground backdrop-blur-xs"
+                className="bg-background/95 text-foreground"
               >
                 <Camera className="size-3" />
                 <span>{listing.photos.length}</span>
