@@ -2,34 +2,203 @@
 
 import * as React from "react";
 
-const ASCII_RAMP = " .:-=+*#%@";
-const CELL_WIDTH = 11;
-const FRAME_INTERVAL_MS = 42; // ~24fps smooth ambient wave without saturating GPU
+const ATLAS_CHARS = " .:-=+*#%@│─┌┐└┘├┤┬┴┼╔╗╚╝║═/\\^░▒▓[]";
+const CELL_WIDTH = 9;
+const FRAME_INTERVAL_MS = 45;
 
 const SHADE_COLORS = [
-  "rgba(153, 27, 27, 0.16)",
+  "rgba(153, 27, 27, 0.15)",
   "rgba(185, 28, 28, 0.28)",
-  "rgba(200, 35, 35, 0.46)",
-  "rgba(185, 28, 28, 0.72)",
+  "rgba(200, 35, 35, 0.48)",
+  "rgba(185, 28, 28, 0.74)",
 ] as const;
 
-interface TowerSpec {
+const CHAR_INDEX = new Map<string, number>();
+for (let i = 0; i < ATLAS_CHARS.length; i++) {
+  CHAR_INDEX.set(ATLAS_CHARS[i]!, i);
+}
+
+function glyphOf(ch: string): number {
+  return CHAR_INDEX.get(ch) ?? 1;
+}
+
+type RoofStyle =
+  | "flat-antenna"
+  | "stepped-spire"
+  | "gabled"
+  | "cantilever-deck"
+  | "water-tank";
+
+type FacadeStyle =
+  | "distant-haze"
+  | "curtain-glass"
+  | "grid-apartments"
+  | "ribbed-deco";
+
+interface BuildingSpec {
   centerRatio: number;
   widthCols: number;
   heightRatio: number;
-  crownCols: number;
+  layer: 1 | 2 | 3; // 1 = distant, 2 = midground, 3 = foreground
+  roof: RoofStyle;
+  facade: FacadeStyle;
+  seedOffset: number;
+  minColsRequired?: number;
 }
 
-const SKYLINE_TOWERS: readonly TowerSpec[] = [
-  { centerRatio: 0.07, widthCols: 9, heightRatio: 0.34, crownCols: 5 },
-  { centerRatio: 0.16, widthCols: 12, heightRatio: 0.48, crownCols: 8 },
-  { centerRatio: 0.27, widthCols: 8, heightRatio: 0.29, crownCols: 4 },
-  { centerRatio: 0.38, widthCols: 10, heightRatio: 0.24, crownCols: 6 },
-  { centerRatio: 0.62, widthCols: 9, heightRatio: 0.26, crownCols: 5 },
-  { centerRatio: 0.74, widthCols: 11, heightRatio: 0.41, crownCols: 7 },
-  { centerRatio: 0.86, widthCols: 14, heightRatio: 0.54, crownCols: 10 },
-  { centerRatio: 0.94, widthCols: 8, heightRatio: 0.36, crownCols: 4 },
+const BANGALORE_SKYLINE: readonly BuildingSpec[] = [
+  // Layer 1: Distant hazy horizon skyline bridging across the backdrop
+  {
+    centerRatio: 0.11,
+    widthCols: 12,
+    heightRatio: 0.56,
+    layer: 1,
+    roof: "flat-antenna",
+    facade: "distant-haze",
+    seedOffset: 11,
+  },
+  {
+    centerRatio: 0.25,
+    widthCols: 14,
+    heightRatio: 0.48,
+    layer: 1,
+    roof: "water-tank",
+    facade: "distant-haze",
+    seedOffset: 23,
+    minColsRequired: 64,
+  },
+  {
+    centerRatio: 0.39,
+    widthCols: 13,
+    heightRatio: 0.34,
+    layer: 1,
+    roof: "flat-antenna",
+    facade: "distant-haze",
+    seedOffset: 37,
+    minColsRequired: 84,
+  },
+  {
+    centerRatio: 0.51,
+    widthCols: 15,
+    heightRatio: 0.3,
+    layer: 1,
+    roof: "water-tank",
+    facade: "distant-haze",
+    seedOffset: 43,
+    minColsRequired: 96,
+  },
+  {
+    centerRatio: 0.63,
+    widthCols: 13,
+    heightRatio: 0.36,
+    layer: 1,
+    roof: "flat-antenna",
+    facade: "distant-haze",
+    seedOffset: 53,
+    minColsRequired: 84,
+  },
+  {
+    centerRatio: 0.77,
+    widthCols: 15,
+    heightRatio: 0.52,
+    layer: 1,
+    roof: "stepped-spire",
+    facade: "distant-haze",
+    seedOffset: 67,
+    minColsRequired: 64,
+  },
+  {
+    centerRatio: 0.9,
+    widthCols: 12,
+    heightRatio: 0.58,
+    layer: 1,
+    roof: "water-tank",
+    facade: "distant-haze",
+    seedOffset: 79,
+  },
+
+  // Layer 2: Midground Bangalore apartment blocks & glass offices
+  {
+    centerRatio: 0.05,
+    widthCols: 11,
+    heightRatio: 0.42,
+    layer: 2,
+    roof: "water-tank",
+    facade: "grid-apartments",
+    seedOffset: 101,
+    minColsRequired: 60,
+  },
+  {
+    centerRatio: 0.21,
+    widthCols: 15,
+    heightRatio: 0.54,
+    layer: 2,
+    roof: "gabled",
+    facade: "grid-apartments",
+    seedOffset: 113,
+  },
+  {
+    centerRatio: 0.33,
+    widthCols: 11,
+    heightRatio: 0.36,
+    layer: 2,
+    roof: "flat-antenna",
+    facade: "curtain-glass",
+    seedOffset: 127,
+    minColsRequired: 92,
+  },
+  {
+    centerRatio: 0.68,
+    widthCols: 12,
+    heightRatio: 0.38,
+    layer: 2,
+    roof: "gabled",
+    facade: "grid-apartments",
+    seedOffset: 139,
+    minColsRequired: 92,
+  },
+  {
+    centerRatio: 0.76,
+    widthCols: 14,
+    heightRatio: 0.5,
+    layer: 2,
+    roof: "flat-antenna",
+    facade: "curtain-glass",
+    seedOffset: 149,
+  },
+  {
+    centerRatio: 0.95,
+    widthCols: 11,
+    heightRatio: 0.45,
+    layer: 2,
+    roof: "water-tank",
+    facade: "grid-apartments",
+    seedOffset: 163,
+    minColsRequired: 60,
+  },
+
+  // Layer 3: Heroic foreground skyscrapers on flanks
+  {
+    centerRatio: 0.13,
+    widthCols: 15,
+    heightRatio: 0.64,
+    layer: 3,
+    roof: "stepped-spire",
+    facade: "ribbed-deco",
+    seedOffset: 211,
+  },
+  {
+    centerRatio: 0.87,
+    widthCols: 15,
+    heightRatio: 0.68,
+    layer: 3,
+    roof: "cantilever-deck",
+    facade: "curtain-glass",
+    seedOffset: 241,
+  },
 ] as const;
+
+type CellKind = "sky" | "wave" | "foliage" | "frame" | "wall" | "window" | "beacon";
 
 interface GridCell {
   x: number;
@@ -40,7 +209,7 @@ interface GridCell {
   baseShade: number;
   centerFade: number;
   phase: number;
-  kind: "sky" | "wave" | "tower" | "window";
+  kind: CellKind;
 }
 
 function hash2D(x: number, y: number): number {
@@ -55,7 +224,7 @@ function createGlyphAtlas(
   dpr: number
 ): HTMLCanvasElement {
   const atlas = document.createElement("canvas");
-  atlas.width = Math.ceil(ASCII_RAMP.length * cellW * dpr);
+  atlas.width = Math.ceil(ATLAS_CHARS.length * cellW * dpr);
   atlas.height = Math.ceil(SHADE_COLORS.length * cellH * dpr);
 
   const actx = atlas.getContext("2d");
@@ -64,15 +233,15 @@ function createGlyphAtlas(
   }
 
   actx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  actx.font = `13px ${fontFamily || "monospace"}`;
+  actx.font = `12.5px ${fontFamily || "monospace"}`;
   actx.textAlign = "center";
   actx.textBaseline = "middle";
 
   for (let shadeIdx = 0; shadeIdx < SHADE_COLORS.length; shadeIdx++) {
-    actx.fillStyle = SHADE_COLORS[shadeIdx];
+    actx.fillStyle = SHADE_COLORS[shadeIdx]!;
     const centerY = shadeIdx * cellH + cellH * 0.5;
-    for (let glyphIdx = 1; glyphIdx < ASCII_RAMP.length; glyphIdx++) {
-      const char = ASCII_RAMP[glyphIdx];
+    for (let glyphIdx = 1; glyphIdx < ATLAS_CHARS.length; glyphIdx++) {
+      const char = ATLAS_CHARS[glyphIdx];
       if (char) {
         actx.fillText(char, glyphIdx * cellW + cellW * 0.5, centerY);
       }
@@ -107,7 +276,7 @@ export function AsciiHeroBackground({
     );
     const finePointerQuery = window.matchMedia("(hover: hover)");
 
-    const cellHeight = variant === "footer" ? 16 : 18;
+    const cellHeight = variant === "footer" ? 14 : 15;
     let width = 0;
     let height = 0;
     let dpr = 1;
@@ -139,119 +308,365 @@ export function AsciiHeroBackground({
 
       const cols = Math.ceil(width / CELL_WIDTH);
       const rows = Math.ceil(height / cellHeight);
-      const nextCells: GridCell[] = [];
+      const total = cols * rows;
 
-      const fadeCenterY = variant === "footer" ? 0.38 : 0.22;
-      const fadeRadiusY = variant === "footer" ? 0.3 : 0.2;
-      const minCenterFade = variant === "footer" ? 0.24 : 0.16;
+      const glyphBuf = new Int16Array(total);
+      const shadeBuf = new Uint8Array(total);
+      const kindBuf: CellKind[] = new Array<CellKind>(total).fill("sky");
 
-      for (let row = 0; row < rows; row++) {
-        const ny = row / Math.max(rows - 1, 1);
-        const y = row * cellHeight;
+      const setCell = (
+        c: number,
+        r: number,
+        ch: string,
+        shade: number,
+        kind: CellKind
+      ) => {
+        if (c < 0 || c >= cols || r < 0 || r >= rows) {
+          return;
+        }
+        const idx = r * cols + c;
+        glyphBuf[idx] = glyphOf(ch);
+        shadeBuf[idx] = Math.max(0, Math.min(3, shade));
+        kindBuf[idx] = kind;
+      };
 
-        for (let col = 0; col < cols; col++) {
-          const nx = col / Math.max(cols - 1, 1);
-          const x = col * CELL_WIDTH;
-
+      // Pass 1: Atmospheric sky dust and subtle lower horizon wave contours
+      for (let r = 0; r < rows; r++) {
+        const ny = r / Math.max(rows - 1, 1);
+        for (let c = 0; c < cols; c++) {
+          const nx = c / Math.max(cols - 1, 1);
           const ridgeWave =
-            0.52 +
-            0.09 * Math.sin(nx * 6.4 + 0.4) +
-            0.05 * Math.cos(nx * 14.2 - 1.1);
+            0.56 +
+            0.07 * Math.sin(nx * 6.2 + 0.4) +
+            0.04 * Math.cos(nx * 13.8 - 1.1);
           const horizonWave =
-            0.74 +
-            0.07 * Math.sin(nx * 4.8 - 0.8) +
-            0.04 * Math.sin(nx * 11.5 + 0.5);
+            0.8 +
+            0.05 * Math.sin(nx * 4.8 - 0.8) +
+            0.03 * Math.sin(nx * 11.5 + 0.5);
 
-          let intensity = 0;
-          let glyphIndex = -1;
-          let kind: GridCell["kind"] = "sky";
-
-          let inTower = false;
-          for (const tower of SKYLINE_TOWERS) {
-            const towerCenterCol = Math.round(tower.centerRatio * cols);
-            const halfW = Math.floor(tower.widthCols / 2);
-            const distFromCenter = Math.abs(col - towerCenterCol);
-            const towerTop = 1 - tower.heightRatio;
-            const crownRows = 0.04;
-
-            const isCrown =
-              ny >= towerTop - crownRows &&
-              ny < towerTop &&
-              distFromCenter <= Math.floor(tower.crownCols / 2);
-
-            if ((distFromCenter <= halfW && ny >= towerTop) || isCrown) {
-              inTower = true;
-              const isEdge =
-                distFromCenter === halfW || Math.abs(ny - towerTop) < 0.018;
-              const isLitWindow =
-                !isEdge &&
-                row % 2 === 0 &&
-                (col - towerCenterCol) % 2 !== 0 &&
-                hash2D(col, row) > 0.34;
-
-              if (isEdge) {
-                intensity = 0.62;
-                glyphIndex = 4;
-                kind = "tower";
-              } else if (isLitWindow) {
-                intensity = 0.7 + hash2D(col + 3, row) * 0.25;
-                glyphIndex = Math.min(
-                  ASCII_RAMP.length - 1,
-                  5 + Math.floor(hash2D(col, row + 7) * 4)
-                );
-                kind = "window";
-              } else {
-                intensity = 0.16;
-                glyphIndex = 1;
-                kind = "tower";
-              }
-              break;
+          if (ny > horizonWave) {
+            const band = Math.sin(nx * 24 + ny * 28) * 0.5 + 0.5;
+            const ch = band > 0.65 ? "=" : band > 0.35 ? "-" : ":";
+            setCell(c, r, ch, 1, "wave");
+          } else if (ny > ridgeWave) {
+            if (Math.abs(ny - ridgeWave) < 0.02) {
+              setCell(c, r, "~", 2, "wave");
+            } else if ((c + r) % 3 === 0) {
+              setCell(c, r, ".", 0, "wave");
+            }
+          } else {
+            const seed = hash2D(c, r);
+            if (seed > 0.9) {
+              setCell(c, r, seed > 0.97 ? "+" : ".", 0, "sky");
             }
           }
+        }
+      }
 
-          if (!inTower) {
-            if (ny > horizonWave) {
-              const depth = Math.min(1, (ny - horizonWave) / 0.26);
-              const stripe = Math.sin(nx * 24 + ny * 32) * 0.5 + 0.5;
-              intensity = 0.32 + depth * 0.44 + stripe * 0.16;
-              glyphIndex = Math.min(
-                ASCII_RAMP.length - 1,
-                Math.floor(intensity * (ASCII_RAMP.length - 1))
-              );
-              kind = "wave";
-            } else if (ny > ridgeWave) {
-              const contourDist = Math.abs(ny - ridgeWave);
-              kind = "wave";
-              if (contourDist < 0.022) {
-                intensity = 0.8;
-                glyphIndex = 7;
-              } else {
-                const band =
-                  (Math.sin(nx * 15 - ny * 18) +
-                    Math.cos(nx * 8 + ny * 26)) *
-                  0.25;
-                intensity = Math.max(0.14, 0.36 + band);
-                glyphIndex = Math.min(
-                  ASCII_RAMP.length - 2,
-                  Math.max(1, Math.floor(intensity * 6))
+      // Pass 2: Layered Bangalore skyline buildings (distant -> midground -> foreground)
+      const scaleW = cols < 64 ? 0.72 : cols < 96 ? 0.86 : 1;
+      const heightFactor = variant === "footer" ? 0.84 : 1;
+
+      const sortedSpecs = [...BANGALORE_SKYLINE].sort(
+        (a, b) => a.layer - b.layer
+      );
+
+      for (const spec of sortedSpecs) {
+        if (spec.minColsRequired && cols < spec.minColsRequired) {
+          continue;
+        }
+
+        let bWidth = Math.max(7, Math.round(spec.widthCols * scaleW));
+        if (bWidth % 2 === 0) {
+          bWidth += 1; // Odd width keeps symmetric spires & window bays crisp
+        }
+
+        const maxRowsAllowed = Math.max(5, rows - 2);
+        const rawHeight = Math.round(rows * spec.heightRatio * heightFactor);
+        const bHeight = Math.max(5, Math.min(maxRowsAllowed, rawHeight));
+        const baseRow = rows - 1;
+        const topRow = Math.max(1, baseRow - bHeight + 1);
+        const centerCol = Math.round(spec.centerRatio * (cols - 1));
+        const leftCol = centerCol - Math.floor(bWidth / 2);
+        const rightCol = leftCol + bWidth - 1;
+
+        const baseShade = spec.layer === 1 ? 0 : spec.layer === 2 ? 1 : 2;
+        const frameShade = spec.layer === 1 ? 0 : spec.layer === 2 ? 2 : 3;
+
+        const fillRect = (
+          c1: number,
+          r1: number,
+          c2: number,
+          r2: number,
+          kind: CellKind = "wall"
+        ) => {
+          for (let r = r1; r <= r2; r++) {
+            for (let c = c1; c <= c2; c++) {
+              const isSide = c === c1 || c === c2;
+              const isTop = r === r1;
+              if (isTop && c === c1) {
+                setCell(
+                  c,
+                  r,
+                  spec.layer === 3 ? "╔" : "┌",
+                  frameShade,
+                  "frame"
                 );
-              }
-            } else {
-              const seed = hash2D(col, row);
-              if (seed > 0.82) {
-                intensity = 0.18 + (seed - 0.82) * 1.8;
-                glyphIndex =
-                  seed > 0.95 ? 3 : 1 + Math.floor((seed - 0.82) * 12);
-                kind = "sky";
+              } else if (isTop && c === c2) {
+                setCell(
+                  c,
+                  r,
+                  spec.layer === 3 ? "╗" : "┐",
+                  frameShade,
+                  "frame"
+                );
+              } else if (isTop) {
+                setCell(
+                  c,
+                  r,
+                  spec.layer === 3 ? "═" : "─",
+                  frameShade,
+                  "frame"
+                );
+              } else if (isSide) {
+                setCell(
+                  c,
+                  r,
+                  spec.layer === 3 ? "║" : "│",
+                  frameShade,
+                  "frame"
+                );
+              } else {
+                setCell(c, r, " ", baseShade, kind);
               }
             }
           }
+        };
 
-          if (glyphIndex <= 0) {
+        // Main tower shaft
+        fillRect(leftCol, topRow, rightCol, baseRow);
+
+        // Facade architectural patterning
+        for (let r = topRow + 1; r <= baseRow; r++) {
+          const floorOffset = r - topRow;
+          const isSlabRow =
+            spec.facade === "curtain-glass"
+              ? floorOffset % 3 === 0
+              : spec.facade === "grid-apartments"
+                ? floorOffset % 2 === 0
+                : floorOffset % 4 === 0;
+
+          if (spec.facade === "distant-haze") {
+            for (let c = leftCol + 1; c <= rightCol - 1; c++) {
+              const lit = hash2D(c + spec.seedOffset, r) > 0.68;
+              setCell(c, r, lit ? "░" : ".", 0, "wall");
+            }
             continue;
           }
 
-          const centerDx = (nx - 0.5) / 0.36;
+          if (isSlabRow) {
+            setCell(leftCol, r, "├", frameShade, "frame");
+            setCell(rightCol, r, "┤", frameShade, "frame");
+            for (let c = leftCol + 1; c <= rightCol - 1; c++) {
+              const isMullion =
+                spec.facade === "ribbed-deco" &&
+                (c === centerCol ||
+                  Math.abs(c - centerCol) === Math.floor(bWidth / 4));
+              setCell(
+                c,
+                r,
+                isMullion ? "┼" : "─",
+                Math.max(0, baseShade),
+                "frame"
+              );
+            }
+          } else {
+            for (let c = leftCol + 1; c <= rightCol - 1; c++) {
+              const localCol = c - leftCol;
+
+              if (spec.facade === "curtain-glass") {
+                const isRib = localCol % 3 === 0;
+                if (isRib) {
+                  setCell(c, r, "│", baseShade, "frame");
+                } else {
+                  const floorGlow = hash2D(spec.seedOffset, Math.floor(r / 3));
+                  const paneSeed = hash2D(c + spec.seedOffset, r * 3.1);
+                  if (floorGlow > 0.56 && paneSeed > 0.35) {
+                    setCell(c, r, paneSeed > 0.72 ? "▓" : "▒", 3, "window");
+                  } else {
+                    setCell(c, r, "░", baseShade, "wall");
+                  }
+                }
+              } else if (spec.facade === "grid-apartments") {
+                const bayMod = localCol % 3;
+                if (bayMod === 0) {
+                  setCell(c, r, "│", baseShade, "frame");
+                } else {
+                  const roomLit =
+                    hash2D(Math.floor(c / 3) + spec.seedOffset, r) > 0.45;
+                  if (roomLit) {
+                    setCell(c, r, bayMod === 1 ? "[" : "]", frameShade, "window");
+                  } else {
+                    setCell(c, r, "░", Math.max(0, baseShade - 1), "wall");
+                  }
+                }
+              } else if (spec.facade === "ribbed-deco") {
+                const dist = Math.abs(c - centerCol);
+                if (dist === 0 || dist === Math.floor(bWidth / 4)) {
+                  setCell(c, r, "│", frameShade, "frame");
+                } else {
+                  const lit = hash2D(c * 2.1 + spec.seedOffset, r) > 0.42;
+                  setCell(
+                    c,
+                    r,
+                    lit ? (hash2D(c, r + 5) > 0.5 ? "▓" : "▒") : "░",
+                    lit ? 3 : baseShade,
+                    lit ? "window" : "wall"
+                  );
+                }
+              }
+            }
+          }
+        }
+
+        // Ground-floor recessed lobby entrance
+        if (spec.layer >= 2 && bWidth >= 9 && rows - topRow >= 6) {
+          const doorHalf = Math.min(2, Math.floor((bWidth - 5) / 2));
+          setCell(centerCol - doorHalf - 1, baseRow - 1, "┌", frameShade, "frame");
+          setCell(centerCol + doorHalf + 1, baseRow - 1, "┐", frameShade, "frame");
+          for (let c = centerCol - doorHalf; c <= centerCol + doorHalf; c++) {
+            setCell(c, baseRow - 1, "─", frameShade, "frame");
+            setCell(c, baseRow, "▒", 3, "window");
+          }
+          setCell(centerCol - doorHalf - 1, baseRow, "│", frameShade, "frame");
+          setCell(centerCol + doorHalf + 1, baseRow, "│", frameShade, "frame");
+        }
+
+        // Rooftop architectural crown details
+        if (spec.roof === "stepped-spire" && topRow >= 4) {
+          const tier1Half = Math.max(2, Math.floor(bWidth / 3));
+          const tier1Top = Math.max(2, topRow - 3);
+          fillRect(
+            centerCol - tier1Half,
+            tier1Top,
+            centerCol + tier1Half,
+            topRow,
+            "window"
+          );
+          setCell(centerCol - tier1Half, topRow, "┴", frameShade, "frame");
+          setCell(centerCol + tier1Half, topRow, "┴", frameShade, "frame");
+          for (let c = centerCol - tier1Half + 1; c < centerCol + tier1Half; c++) {
+            setCell(c, tier1Top + 1, "▒", 3, "window");
+          }
+
+          if (tier1Top >= 3) {
+            setCell(centerCol, tier1Top - 1, "│", frameShade, "frame");
+            setCell(centerCol, tier1Top - 2, "│", frameShade, "frame");
+            setCell(centerCol, tier1Top - 3, "^", 3, "beacon");
+          }
+        } else if (spec.roof === "cantilever-deck" && topRow >= 4) {
+          // Bangalore cantilevered skydeck landmark crown
+          const wingExtend = Math.min(3, Math.floor(bWidth / 4));
+          const deckLeft = leftCol - wingExtend;
+          const deckRight = rightCol + wingExtend;
+          const deckBottom = topRow;
+          const deckTop = Math.max(2, topRow - 2);
+
+          fillRect(deckLeft, deckTop, deckRight, deckBottom, "window");
+          for (let c = deckLeft + 1; c < deckRight; c++) {
+            setCell(c, deckTop + 1, c % 2 === 0 ? "▓" : "═", 3, "window");
+            setCell(c, deckBottom, "═", frameShade, "frame");
+          }
+          setCell(leftCol, deckBottom, "┬", frameShade, "frame");
+          setCell(rightCol, deckBottom, "┬", frameShade, "frame");
+          setCell(deckLeft, deckBottom, "╚", frameShade, "frame");
+          setCell(deckRight, deckBottom, "╝", frameShade, "frame");
+
+          if (deckTop >= 3) {
+            const coreHalf = 2;
+            fillRect(
+              centerCol - coreHalf,
+              deckTop - 1,
+              centerCol + coreHalf,
+              deckTop
+            );
+            setCell(centerCol, deckTop - 2, "^", 3, "beacon");
+          }
+        } else if (spec.roof === "gabled" && topRow >= 3) {
+          const half = Math.floor(bWidth / 2);
+          const peakHeight = Math.min(3, Math.floor(half / 2));
+          for (let step = 1; step <= peakHeight; step++) {
+            const r = topRow - step;
+            const span = Math.max(1, half - step * 2);
+            setCell(centerCol - span, r, "/", frameShade, "frame");
+            setCell(centerCol + span, r, "\\", frameShade, "frame");
+            for (let c = centerCol - span + 1; c < centerCol + span; c++) {
+              setCell(
+                c,
+                r,
+                step === peakHeight ? "─" : "▒",
+                step === peakHeight ? frameShade : baseShade,
+                "wall"
+              );
+            }
+          }
+          if (topRow - peakHeight - 1 >= 1) {
+            setCell(centerCol, topRow - peakHeight - 1, "^", frameShade, "frame");
+          }
+        } else if (spec.roof === "flat-antenna" && topRow >= 3) {
+          const mastCol = centerCol - 1;
+          setCell(mastCol, topRow - 1, "│", frameShade, "frame");
+          setCell(mastCol, topRow - 2, "*", 3, "beacon");
+          setCell(centerCol + 2, topRow - 1, "┐", baseShade, "frame");
+          setCell(centerCol + 1, topRow - 1, "┌", baseShade, "frame");
+        } else if (spec.roof === "water-tank" && topRow >= 3) {
+          const tankLeft = centerCol - 2;
+          const tankRight = centerCol + 1;
+          setCell(tankLeft, topRow - 1, "┌", baseShade, "frame");
+          setCell(tankLeft + 1, topRow - 1, "=", baseShade, "frame");
+          setCell(tankLeft + 2, topRow - 1, "=", baseShade, "frame");
+          setCell(tankRight, topRow - 1, "┐", baseShade, "frame");
+        }
+      }
+
+      // Pass 3: Subtle Garden City tree canopy tufts along foreground corners
+      const canopyRow = rows - 1;
+      for (let c = 0; c < cols; c++) {
+        const nx = c / Math.max(cols - 1, 1);
+        const onFlank = nx < 0.28 || nx > 0.72;
+        if (!onFlank) {
+          continue;
+        }
+        const treeWave = Math.sin(c * 0.45) + Math.cos(c * 0.23);
+        if (treeWave > 0.55) {
+          setCell(c, canopyRow, treeWave > 1.1 ? "*" : "#", 2, "foliage");
+          if (treeWave > 1.15 && canopyRow > 0) {
+            setCell(c, canopyRow - 1, "^", 1, "foliage");
+          }
+        }
+      }
+
+      // Collect non-empty cells for ultra-fast GPU blitting
+      const fadeCenterY = variant === "footer" ? 0.38 : 0.21;
+      const fadeRadiusY = variant === "footer" ? 0.32 : 0.22;
+      const minCenterFade = variant === "footer" ? 0.22 : 0.14;
+      const nextCells: GridCell[] = [];
+
+      for (let r = 0; r < rows; r++) {
+        const ny = r / Math.max(rows - 1, 1);
+        const y = r * cellHeight;
+
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          const glyph = glyphBuf[idx] ?? 0;
+          if (glyph <= 0) {
+            continue;
+          }
+
+          const nx = c / Math.max(cols - 1, 1);
+          const x = c * CELL_WIDTH;
+
+          const centerDx = (nx - 0.5) / 0.34;
           const centerDy = (ny - fadeCenterY) / fadeRadiusY;
           const centerDistSq = centerDx * centerDx + centerDy * centerDy;
           const centerFade =
@@ -259,19 +674,16 @@ export function AsciiHeroBackground({
               ? minCenterFade + (1 - minCenterFade) * centerDistSq
               : 1;
 
-          const baseShade =
-            intensity > 0.82 ? 3 : intensity > 0.56 ? 2 : intensity > 0.3 ? 1 : 0;
-
           nextCells.push({
             x,
             y,
             nx,
             ny,
-            baseGlyph: glyphIndex,
-            baseShade,
+            baseGlyph: glyph,
+            baseShade: shadeBuf[idx] ?? 0,
             centerFade,
-            phase: hash2D(col * 1.7, row * 2.3) * Math.PI * 2,
-            kind,
+            phase: hash2D(c * 1.7, r * 2.3) * Math.PI * 2,
+            kind: kindBuf[idx] ?? "sky",
           });
         }
       }
@@ -292,34 +704,45 @@ export function AsciiHeroBackground({
       const sw = CELL_WIDTH * dpr;
       const sh = cellHeight * dpr;
       const hasSpotlight = currentSpotlight > 0.02 && spotlightRadius > 0;
+      const swapCharStar = glyphOf("#");
 
       for (let i = 0; i < cells.length; i++) {
-        const cell = cells[i];
+        const cell = cells[i]!;
         let glyph = cell.baseGlyph;
         let shade = cell.baseShade;
 
         if (!reducedMotionQuery.matches) {
           if (cell.kind === "wave") {
             const ripple = Math.sin(
-              cell.nx * 7.5 - timeSec * 1.35 + cell.ny * 4.2
+              cell.nx * 7.2 - timeSec * 1.25 + cell.ny * 4.0
             );
             if (ripple > 0.65) {
               shade = Math.min(3, shade + 1);
-              glyph = Math.min(ASCII_RAMP.length - 1, glyph + 1);
-            } else if (ripple < -0.75) {
+            } else if (ripple < -0.78) {
               shade = Math.max(0, shade - 1);
             }
           } else if (cell.kind === "window") {
-            const twinkle = Math.sin(timeSec * 0.9 + cell.phase);
-            if (twinkle > 0.82) {
+            const twinkle = Math.sin(timeSec * 0.85 + cell.phase);
+            if (twinkle > 0.86) {
               shade = 3;
-            } else if (twinkle < -0.78) {
+            } else if (twinkle < -0.82) {
               shade = Math.max(1, shade - 1);
             }
+          } else if (cell.kind === "beacon") {
+            const pulse = Math.sin(timeSec * 1.8 + cell.phase);
+            shade = pulse > 0 ? 3 : 1;
+            if (pulse > 0.55) {
+              glyph = swapCharStar;
+            }
+          } else if (cell.kind === "foliage") {
+            const breeze = Math.sin(timeSec * 1.4 + cell.phase);
+            if (breeze > 0.72) {
+              shade = Math.min(3, shade + 1);
+            }
           } else if (cell.kind === "sky") {
-            const drift = Math.sin(timeSec * 0.7 + cell.phase);
-            if (drift > 0.85) {
-              shade = Math.min(2, shade + 1);
+            const drift = Math.sin(timeSec * 0.65 + cell.phase);
+            if (drift > 0.88) {
+              shade = 1;
             }
           }
         }
@@ -331,11 +754,8 @@ export function AsciiHeroBackground({
           if (distSq < spotlightRadiusSq) {
             const boost =
               (1 - Math.sqrt(distSq) / spotlightRadius) * currentSpotlight;
-            if (boost > 0.35) {
+            if (boost > 0.25) {
               shade = Math.min(3, shade + 1);
-              glyph = Math.min(ASCII_RAMP.length - 1, glyph + 2);
-            } else if (boost > 0.12) {
-              glyph = Math.min(ASCII_RAMP.length - 1, glyph + 1);
             }
           }
         }
