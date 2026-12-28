@@ -105,7 +105,6 @@
     font-synthesis-weight: none;
     accent-color: var(--primary);
     scroll-padding-top: 4.5rem;
-    scroll-behavior: smooth;
   }
 }
 

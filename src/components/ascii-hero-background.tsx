@@ -4,7 +4,16 @@ import * as React from "react";
 
 const ATLAS_CHARS = " .:-=+*#%@│─┌┐└┘├┤┬┴┼╔╗╚╝║═/\\^░▒▓[]";
 const CELL_WIDTH = 9;
-const FRAME_INTERVAL_MS = 45;
+const FRAME_INTERVAL_MS = 100;
+const SCROLL_RESUME_DELAY_MS = 160;
+const ALPHA_BUCKETS = [0.2, 0.45, 0.72, 1] as const;
+
+function quantizeAlphaBucket(fade: number): 0 | 1 | 2 | 3 {
+  if (fade < 0.33) return 0;
+  if (fade < 0.59) return 1;
+  if (fade < 0.86) return 2;
+  return 3;
+}
 
 const SHADE_COLORS = [
   "rgba(0, 0, 255, 0.14)",
@@ -159,7 +168,7 @@ interface GridCell {
   ny: number;
   baseGlyph: number;
   baseShade: number;
-  centerFade: number;
+  alphaBucket: 0 | 1 | 2 | 3;
   phase: number;
   kind: CellKind;
 }
@@ -209,17 +218,22 @@ export function AsciiHeroBackground({
   variant?: "hero" | "footer";
 }) {
   const containerRef = React.useRef<HTMLDivElement>(null);
-  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const staticCanvasRef = React.useRef<HTMLCanvasElement>(null);
+  const animCanvasRef = React.useRef<HTMLCanvasElement>(null);
+  const spotlightRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const container = containerRef.current;
-    const canvas = canvasRef.current;
-    if (!container || !canvas) {
+    const staticCanvas = staticCanvasRef.current;
+    const animCanvas = animCanvasRef.current;
+    const spotlightEl = spotlightRef.current;
+    if (!container || !staticCanvas || !animCanvas) {
       return;
     }
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
+    const staticCtx = staticCanvas.getContext("2d");
+    const animCtx = animCanvas.getContext("2d");
+    if (!staticCtx || !animCtx) {
       return;
     }
 
@@ -233,17 +247,14 @@ export function AsciiHeroBackground({
     let height = 0;
     let dpr = 1;
     let atlas: HTMLCanvasElement | null = null;
-    let cells: GridCell[] = [];
+    let animCells: GridCell[] = [];
     let rafId = 0;
     let lastDrawTime = 0;
     let isVisible = true;
     let isDocumentHidden = document.hidden;
+    let isScrolling = false;
+    let scrollTimerId: ReturnType<typeof setTimeout> | null = null;
     let isDisposed = false;
-
-    let pointerX = -9999;
-    let pointerY = -9999;
-    let targetSpotlight = 0;
-    let currentSpotlight = 0;
 
     const rebuildGrid = () => {
       if (width <= 0 || height <= 0) {
@@ -251,11 +262,16 @@ export function AsciiHeroBackground({
       }
 
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const pixelW = Math.floor(width * dpr);
+      const pixelH = Math.floor(height * dpr);
+      staticCanvas.width = pixelW;
+      staticCanvas.height = pixelH;
+      animCanvas.width = pixelW;
+      animCanvas.height = pixelH;
+      staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      animCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const computedFont = getComputedStyle(canvas).fontFamily;
+      const computedFont = getComputedStyle(staticCanvas).fontFamily;
       atlas = createGlyphAtlas(computedFont, CELL_WIDTH, cellHeight, dpr);
 
       const cols = Math.ceil(width / CELL_WIDTH);
@@ -603,11 +619,12 @@ export function AsciiHeroBackground({
         }
       }
 
-      // Collect non-empty cells for ultra-fast GPU blitting
+      // Partition into one-time static layer + compact animated overlay
       const fadeCenterY = variant === "footer" ? 0.38 : 0.21;
       const fadeRadiusY = variant === "footer" ? 0.32 : 0.22;
       const minCenterFade = variant === "footer" ? 0.22 : 0.14;
-      const nextCells: GridCell[] = [];
+      const staticCells: GridCell[] = [];
+      const nextAnimCells: GridCell[] = [];
 
       for (let r = 0; r < rows; r++) {
         const ny = r / Math.max(rows - 1, 1);
@@ -631,44 +648,85 @@ export function AsciiHeroBackground({
               ? minCenterFade + (1 - minCenterFade) * centerDistSq
               : 1;
 
-          nextCells.push({
+          const kind = kindBuf[idx] ?? "sky";
+          const cell: GridCell = {
             x,
             y,
             nx,
             ny,
             baseGlyph: glyph,
             baseShade: shadeBuf[idx] ?? 0,
-            centerFade,
+            alphaBucket: quantizeAlphaBucket(centerFade),
             phase: hash2D(c * 1.7, r * 2.3) * Math.PI * 2,
-            kind: kindBuf[idx] ?? "sky",
-          });
+            kind,
+          };
+
+          const shouldAnimate =
+            kind === "beacon" ||
+            (kind === "window" && hash2D(c * 3.7, r * 1.9) > 0.72) ||
+            (kind === "wave" && hash2D(c * 2.3, r * 4.1) > 0.72) ||
+            (kind === "foliage" && hash2D(c * 1.3, r * 5.7) > 0.65) ||
+            (kind === "sky" && hash2D(c * 4.3, r * 2.7) > 0.75);
+
+          if (shouldAnimate) {
+            nextAnimCells.push(cell);
+          } else {
+            staticCells.push(cell);
+          }
         }
       }
 
-      cells = nextCells;
+      // Sort by quantized alpha bucket so globalAlpha changes at most 4x
+      staticCells.sort((a, b) => a.alphaBucket - b.alphaBucket);
+      nextAnimCells.sort((a, b) => a.alphaBucket - b.alphaBucket);
+      animCells = nextAnimCells;
+
+      // Paint static buildings & walls once onto the cached static canvas
+      staticCtx.clearRect(0, 0, width, height);
+      const sw = CELL_WIDTH * dpr;
+      const sh = cellHeight * dpr;
+      let currentBucket = -1;
+      for (let i = 0; i < staticCells.length; i++) {
+        const cell = staticCells[i]!;
+        if (cell.alphaBucket !== currentBucket) {
+          currentBucket = cell.alphaBucket;
+          staticCtx.globalAlpha = ALPHA_BUCKETS[currentBucket]!;
+        }
+        staticCtx.drawImage(
+          atlas,
+          cell.baseGlyph * sw,
+          cell.baseShade * sh,
+          sw,
+          sh,
+          cell.x,
+          cell.y,
+          CELL_WIDTH,
+          cellHeight
+        );
+      }
+      staticCtx.globalAlpha = 1;
     };
 
-    const drawFrame = (timeMs: number) => {
+    const drawAnimFrame = (timeMs: number) => {
       if (!atlas || width <= 0 || height <= 0) {
         return;
       }
 
-      ctx.clearRect(0, 0, width, height);
+      animCtx.clearRect(0, 0, width, height);
 
       const timeSec = timeMs * 0.001;
-      const spotlightRadius = Math.min(width, height) * 0.22;
-      const spotlightRadiusSq = spotlightRadius * spotlightRadius;
       const sw = CELL_WIDTH * dpr;
       const sh = cellHeight * dpr;
-      const hasSpotlight = currentSpotlight > 0.02 && spotlightRadius > 0;
       const swapCharStar = glyphOf("#");
+      const animateCells = !reducedMotionQuery.matches;
+      let currentBucket = -1;
 
-      for (let i = 0; i < cells.length; i++) {
-        const cell = cells[i]!;
+      for (let i = 0; i < animCells.length; i++) {
+        const cell = animCells[i]!;
         let glyph = cell.baseGlyph;
         let shade = cell.baseShade;
 
-        if (!reducedMotionQuery.matches) {
+        if (animateCells) {
           if (cell.kind === "wave") {
             const ripple = Math.sin(
               cell.nx * 7.2 - timeSec * 1.25 + cell.ny * 4.0
@@ -680,9 +738,9 @@ export function AsciiHeroBackground({
             }
           } else if (cell.kind === "window") {
             const twinkle = Math.sin(timeSec * 0.85 + cell.phase);
-            if (twinkle > 0.86) {
+            if (twinkle > 0.82) {
               shade = 3;
-            } else if (twinkle < -0.82) {
+            } else if (twinkle < -0.78) {
               shade = Math.max(1, shade - 1);
             }
           } else if (cell.kind === "beacon") {
@@ -698,27 +756,17 @@ export function AsciiHeroBackground({
             }
           } else if (cell.kind === "sky") {
             const drift = Math.sin(timeSec * 0.65 + cell.phase);
-            if (drift > 0.88) {
+            if (drift > 0.86) {
               shade = 1;
             }
           }
         }
 
-        if (hasSpotlight) {
-          const dx = cell.x + CELL_WIDTH * 0.5 - pointerX;
-          const dy = cell.y + cellHeight * 0.5 - pointerY;
-          const distSq = dx * dx + dy * dy;
-          if (distSq < spotlightRadiusSq) {
-            const boost =
-              (1 - Math.sqrt(distSq) / spotlightRadius) * currentSpotlight;
-            if (boost > 0.25) {
-              shade = Math.min(3, shade + 1);
-            }
-          }
+        if (cell.alphaBucket !== currentBucket) {
+          currentBucket = cell.alphaBucket;
+          animCtx.globalAlpha = ALPHA_BUCKETS[currentBucket]!;
         }
-
-        ctx.globalAlpha = cell.centerFade;
-        ctx.drawImage(
+        animCtx.drawImage(
           atlas,
           glyph * sw,
           shade * sh,
@@ -731,7 +779,7 @@ export function AsciiHeroBackground({
         );
       }
 
-      ctx.globalAlpha = 1;
+      animCtx.globalAlpha = 1;
     };
 
     const stopLoop = () => {
@@ -741,26 +789,29 @@ export function AsciiHeroBackground({
       }
     };
 
+    const shouldRunLoop = () =>
+      !reducedMotionQuery.matches &&
+      isVisible &&
+      !isDocumentHidden &&
+      !isScrolling &&
+      animCells.length > 0;
+
     const animate = (now: number) => {
-      if (reducedMotionQuery.matches || !isVisible || isDocumentHidden) {
+      if (!shouldRunLoop()) {
         rafId = 0;
         return;
       }
 
       if (now - lastDrawTime >= FRAME_INTERVAL_MS) {
         lastDrawTime = now;
-        currentSpotlight += (targetSpotlight - currentSpotlight) * 0.2;
-        if (targetSpotlight === 0 && currentSpotlight < 0.01) {
-          currentSpotlight = 0;
-        }
-        drawFrame(now);
+        drawAnimFrame(now);
       }
 
       rafId = window.requestAnimationFrame(animate);
     };
 
     const startOrStopLoop = () => {
-      if (reducedMotionQuery.matches || !isVisible || isDocumentHidden) {
+      if (!shouldRunLoop()) {
         stopLoop();
         return;
       }
@@ -781,7 +832,7 @@ export function AsciiHeroBackground({
       width = rect.width;
       height = rect.height;
       rebuildGrid();
-      drawFrame(performance.now());
+      drawAnimFrame(performance.now());
       startOrStopLoop();
     };
 
@@ -794,24 +845,44 @@ export function AsciiHeroBackground({
         isVisible = entry ? entry.isIntersecting : true;
         startOrStopLoop();
       },
-      { rootMargin: "180px 0px" }
+      { rootMargin: "0px" }
     );
     visibilityObserver.observe(container);
+
+    // Pause canvas animation during active wheel/touch scrolling so compositor stays at 60fps
+    const onScroll = () => {
+      if (!isScrolling) {
+        isScrolling = true;
+        stopLoop();
+      }
+      if (scrollTimerId) {
+        clearTimeout(scrollTimerId);
+      }
+      scrollTimerId = setTimeout(() => {
+        isScrolling = false;
+        scrollTimerId = null;
+        startOrStopLoop();
+      }, SCROLL_RESUME_DELAY_MS);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     const interactiveHost = container.parentElement;
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!finePointerQuery.matches || reducedMotionQuery.matches) {
+      if (!spotlightEl || !finePointerQuery.matches || reducedMotionQuery.matches) {
         return;
       }
       const rect = container.getBoundingClientRect();
-      pointerX = event.clientX - rect.left;
-      pointerY = event.clientY - rect.top;
-      targetSpotlight = 1;
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      spotlightEl.style.opacity = "1";
+      spotlightEl.style.transform = `translate3d(${x - 180}px, ${y - 180}px, 0)`;
     };
 
     const onPointerLeave = () => {
-      targetSpotlight = 0;
+      if (spotlightEl) {
+        spotlightEl.style.opacity = "0";
+      }
     };
 
     if (interactiveHost) {
@@ -830,10 +901,11 @@ export function AsciiHeroBackground({
 
     const onMotionChange = () => {
       if (reducedMotionQuery.matches) {
-        currentSpotlight = 0;
-        targetSpotlight = 0;
+        if (spotlightEl) {
+          spotlightEl.style.opacity = "0";
+        }
         stopLoop();
-        drawFrame(0);
+        drawAnimFrame(0);
       } else {
         startOrStopLoop();
       }
@@ -846,7 +918,7 @@ export function AsciiHeroBackground({
       void document.fonts.ready.then(() => {
         if (!isDisposed && width > 0 && height > 0) {
           rebuildGrid();
-          drawFrame(performance.now());
+          drawAnimFrame(performance.now());
         }
       });
     }
@@ -856,8 +928,12 @@ export function AsciiHeroBackground({
     return () => {
       isDisposed = true;
       stopLoop();
+      if (scrollTimerId) {
+        clearTimeout(scrollTimerId);
+      }
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       reducedMotionQuery.removeEventListener("change", onMotionChange);
       if (interactiveHost) {
@@ -885,8 +961,21 @@ export function AsciiHeroBackground({
       />
 
       <canvas
-        ref={canvasRef}
+        ref={staticCanvasRef}
+        className="absolute inset-0 size-full font-mono"
+      />
+      <canvas
+        ref={animCanvasRef}
         className="absolute inset-0 size-full transform-gpu font-mono"
+      />
+
+      <div
+        ref={spotlightRef}
+        className="pointer-events-none absolute top-0 left-0 size-[360px] transform-gpu rounded-full opacity-0 transition-opacity duration-200"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(0, 0, 255, 0.12) 0%, rgba(0, 0, 255, 0.04) 42%, rgba(255, 255, 255, 0) 72%)",
+        }}
       />
 
       <div
