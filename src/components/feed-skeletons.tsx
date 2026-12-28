@@ -53,7 +53,7 @@ export function HomePageSkeleton() {
     <div className="flex w-full flex-col">
       <section
         aria-label="Loading homepage"
-        className="border-b border-red-900/10 bg-background px-4 pt-12 pb-12 sm:pt-16 sm:pb-16"
+        className="border-b border-[#0000ff]/12 bg-background px-4 pt-12 pb-12 sm:pt-16 sm:pb-16"
       >
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center">
           <Skeleton className="h-11 w-full max-w-2xl sm:h-16" />
@@ -70,7 +70,7 @@ export function HomePageSkeleton() {
             {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                className="flex flex-col gap-3 rounded-2xl border border-red-900/12 bg-card/95 p-5"
+                className="flex flex-col gap-3 rounded-2xl border border-[#0000ff]/14 bg-card/95 p-5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <Skeleton className="size-9 rounded-xl" />

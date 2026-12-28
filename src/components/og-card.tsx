@@ -57,7 +57,7 @@ function BrandMark() {
           width: 44,
           height: 44,
           borderRadius: 12,
-          background: "#e0533c",
+          background: "#0000ff",
           color: "#ffffff",
           fontSize: 22,
           fontWeight: 700,
@@ -76,7 +76,7 @@ function BrandMark() {
             display: "flex",
             fontSize: 26,
             fontWeight: 700,
-            color: "#fafafa",
+            color: "#09091a",
             letterSpacing: "-0.02em",
           }}
         >
@@ -86,7 +86,7 @@ function BrandMark() {
           style={{
             display: "flex",
             fontSize: 15,
-            color: "#a8a29e",
+            color: "#4b5066",
           }}
         >
           Bangalore Flatmates & Rooms · Free & Zero Brokers
@@ -105,11 +105,11 @@ export function OgHomeCard() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        backgroundColor: "#141110",
+        backgroundColor: "#ffffff",
         backgroundImage:
-          "radial-gradient(circle at 88% 12%, rgba(224, 83, 60, 0.28), rgba(20, 17, 16, 0) 52%)",
+          "radial-gradient(circle at 88% 12%, rgba(0, 0, 255, 0.14), rgba(255, 255, 255, 0) 52%)",
         padding: "56px 64px",
-        color: "#fafaf9",
+        color: "#09091a",
       }}
     >
       <div
@@ -125,9 +125,9 @@ export function OgHomeCard() {
             alignItems: "center",
             padding: "10px 20px",
             borderRadius: 999,
-            backgroundColor: "rgba(224, 83, 60, 0.16)",
-            border: "1px solid rgba(224, 83, 60, 0.45)",
-            color: "#ff9a85",
+            backgroundColor: "rgba(0, 0, 255, 0.08)",
+            border: "1px solid rgba(0, 0, 255, 0.28)",
+            color: "#0000ff",
             fontSize: 18,
             fontWeight: 700,
             letterSpacing: "0.04em",
@@ -152,7 +152,7 @@ export function OgHomeCard() {
             fontWeight: 700,
             lineHeight: 1.08,
             letterSpacing: "-0.03em",
-            color: "#ffffff",
+            color: "#09091a",
           }}
         >
           Find your Bangalore flatmate without broker spam.
@@ -163,7 +163,7 @@ export function OgHomeCard() {
             display: "flex",
             fontSize: 27,
             lineHeight: 1.38,
-            color: "#d6d3d1",
+            color: "#4b5066",
           }}
         >
           {APP_TAGLINE}
@@ -182,7 +182,7 @@ export function OgHomeCard() {
               display: "flex",
               padding: "10px 18px",
               borderRadius: 12,
-              backgroundColor: "#e0533c",
+              backgroundColor: "#0000ff",
               color: "#ffffff",
               fontSize: 19,
               fontWeight: 700,
@@ -195,9 +195,9 @@ export function OgHomeCard() {
               display: "flex",
               padding: "10px 18px",
               borderRadius: 12,
-              backgroundColor: "#231f1d",
-              border: "1px solid rgba(255, 255, 255, 0.14)",
-              color: "#f5f5f4",
+              backgroundColor: "#f0f2ff",
+              border: "1px solid rgba(0, 0, 255, 0.28)",
+              color: "#0000ff",
               fontSize: 19,
               fontWeight: 700,
             }}
@@ -210,9 +210,9 @@ export function OgHomeCard() {
               alignItems: "center",
               padding: "10px 18px",
               borderRadius: 12,
-              backgroundColor: "#1b1816",
-              border: "1px solid rgba(255, 255, 255, 0.08)",
-              color: "#a8a29e",
+              backgroundColor: "#f4f5fa",
+              border: "1px solid rgba(0, 0, 255, 0.14)",
+              color: "#4b5066",
               fontSize: 18,
             }}
           >
@@ -226,7 +226,7 @@ export function OgHomeCard() {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          borderTop: "1px solid rgba(255, 255, 255, 0.12)",
+          borderTop: "1px solid rgba(0, 0, 255, 0.16)",
           paddingTop: 26,
         }}
       >
@@ -235,7 +235,7 @@ export function OgHomeCard() {
           style={{
             display: "flex",
             fontSize: 18,
-            color: "#d6d3d1",
+            color: "#4b5066",
           }}
         >
           {`Built by ${CREATOR_HANDLE}`}
@@ -265,12 +265,12 @@ export function OgListingCard(props: OgListingCardProps) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        backgroundColor: "#141110",
+        backgroundColor: "#ffffff",
         backgroundImage: isOffering
-          ? "radial-gradient(circle at 90% 10%, rgba(224, 83, 60, 0.28), rgba(20, 17, 16, 0) 52%)"
-          : "radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.24), rgba(20, 17, 16, 0) 52%)",
+          ? "radial-gradient(circle at 90% 10%, rgba(0, 0, 255, 0.14), rgba(255, 255, 255, 0) 52%)"
+          : "radial-gradient(circle at 90% 10%, rgba(0, 0, 255, 0.09), rgba(255, 255, 255, 0) 52%)",
         padding: "52px 60px",
-        color: "#fafaf9",
+        color: "#09091a",
       }}
     >
       {/* Top badges row */}
@@ -295,8 +295,9 @@ export function OgListingCard(props: OgListingCardProps) {
               alignItems: "center",
               padding: "10px 20px",
               borderRadius: 999,
-              backgroundColor: isOffering ? "#e0533c" : "#059669",
-              color: "#ffffff",
+              backgroundColor: isOffering ? "#0000ff" : "#f0f2ff",
+              border: isOffering ? "none" : "1px solid rgba(0, 0, 255, 0.35)",
+              color: isOffering ? "#ffffff" : "#0000ff",
               fontSize: 19,
               fontWeight: 700,
               letterSpacing: "0.04em",
@@ -312,9 +313,9 @@ export function OgListingCard(props: OgListingCardProps) {
                 alignItems: "center",
                 padding: "10px 18px",
                 borderRadius: 999,
-                backgroundColor: "rgba(245, 158, 11, 0.18)",
-                border: "1px solid rgba(245, 158, 11, 0.55)",
-                color: "#fcd34d",
+                backgroundColor: "#fef3c7",
+                border: "1px solid rgba(180, 83, 9, 0.35)",
+                color: "#92400e",
                 fontSize: 18,
                 fontWeight: 700,
               }}
@@ -330,9 +331,9 @@ export function OgListingCard(props: OgListingCardProps) {
             alignItems: "center",
             padding: "10px 18px",
             borderRadius: 999,
-            backgroundColor: "#231f1d",
-            border: "1px solid rgba(255, 255, 255, 0.14)",
-            color: "#d6d3d1",
+            backgroundColor: "#f4f5fa",
+            border: "1px solid rgba(0, 0, 255, 0.16)",
+            color: "#4b5066",
             fontSize: 17,
             fontWeight: 700,
             letterSpacing: "0.04em",
@@ -357,7 +358,7 @@ export function OgListingCard(props: OgListingCardProps) {
             gap: 10,
             fontSize: 28,
             fontWeight: 700,
-            color: isOffering ? "#ff9a85" : "#6ee7b7",
+            color: "#0000ff",
           }}
         >
           <div
@@ -366,7 +367,7 @@ export function OgListingCard(props: OgListingCardProps) {
               width: 12,
               height: 12,
               borderRadius: 999,
-              backgroundColor: isOffering ? "#e0533c" : "#10b981",
+              backgroundColor: "#0000ff",
             }}
           />
           <span>{`${displayArea}, Bangalore`}</span>
@@ -379,7 +380,7 @@ export function OgListingCard(props: OgListingCardProps) {
             fontWeight: 700,
             lineHeight: 1.15,
             letterSpacing: "-0.025em",
-            color: "#ffffff",
+            color: "#09091a",
             maxWidth: 1060,
           }}
         >
@@ -400,8 +401,8 @@ export function OgListingCard(props: OgListingCardProps) {
               justifyContent: "center",
               padding: "18px 26px",
               borderRadius: 16,
-              backgroundColor: "#1f1a18",
-              border: "1px solid rgba(255, 255, 255, 0.14)",
+              backgroundColor: "#f5f6ff",
+              border: "1px solid rgba(0, 0, 255, 0.18)",
               minWidth: 270,
             }}
           >
@@ -409,11 +410,11 @@ export function OgListingCard(props: OgListingCardProps) {
               style={{
                 display: "flex",
                 fontSize: 15,
-                color: "#a8a29e",
+                color: "#4b5066",
                 letterSpacing: "0.04em",
               }}
             >
-              MONTHLY RENT
+              {isOffering ? "MONTHLY RENT" : "MONTHLY BUDGET"}
             </div>
             <div
               style={{
@@ -427,7 +428,7 @@ export function OgListingCard(props: OgListingCardProps) {
                 style={{
                   fontSize: 38,
                   fontWeight: 700,
-                  color: "#ffffff",
+                  color: "#0000ff",
                 }}
               >
                 {rentText}
@@ -435,7 +436,7 @@ export function OgListingCard(props: OgListingCardProps) {
               <span
                 style={{
                   fontSize: 19,
-                  color: "#a8a29e",
+                  color: "#4b5066",
                 }}
               >
                 /mo
@@ -450,8 +451,8 @@ export function OgListingCard(props: OgListingCardProps) {
               justifyContent: "center",
               padding: "18px 26px",
               borderRadius: 16,
-              backgroundColor: "#1f1a18",
-              border: "1px solid rgba(255, 255, 255, 0.14)",
+              backgroundColor: "#f5f6ff",
+              border: "1px solid rgba(0, 0, 255, 0.18)",
               minWidth: 240,
             }}
           >
@@ -459,7 +460,7 @@ export function OgListingCard(props: OgListingCardProps) {
               style={{
                 display: "flex",
                 fontSize: 15,
-                color: "#a8a29e",
+                color: "#4b5066",
                 letterSpacing: "0.04em",
               }}
             >
@@ -470,7 +471,7 @@ export function OgListingCard(props: OgListingCardProps) {
                 display: "flex",
                 fontSize: 30,
                 fontWeight: 700,
-                color: "#ffffff",
+                color: "#09091a",
                 marginTop: 6,
               }}
             >
@@ -485,8 +486,8 @@ export function OgListingCard(props: OgListingCardProps) {
               justifyContent: "center",
               padding: "18px 26px",
               borderRadius: 16,
-              backgroundColor: "#1f1a18",
-              border: "1px solid rgba(255, 255, 255, 0.14)",
+              backgroundColor: "#f5f6ff",
+              border: "1px solid rgba(0, 0, 255, 0.18)",
               flex: 1,
             }}
           >
@@ -494,7 +495,7 @@ export function OgListingCard(props: OgListingCardProps) {
               style={{
                 display: "flex",
                 fontSize: 15,
-                color: "#a8a29e",
+                color: "#4b5066",
                 letterSpacing: "0.04em",
               }}
             >
@@ -505,7 +506,7 @@ export function OgListingCard(props: OgListingCardProps) {
                 display: "flex",
                 fontSize: 26,
                 fontWeight: 700,
-                color: "#f5f5f4",
+                color: "#09091a",
                 marginTop: 8,
               }}
             >
@@ -521,7 +522,7 @@ export function OgListingCard(props: OgListingCardProps) {
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          borderTop: "1px solid rgba(255, 255, 255, 0.12)",
+          borderTop: "1px solid rgba(0, 0, 255, 0.16)",
           paddingTop: 24,
         }}
       >
@@ -530,7 +531,7 @@ export function OgListingCard(props: OgListingCardProps) {
           style={{
             display: "flex",
             fontSize: 18,
-            color: "#d6d3d1",
+            color: "#4b5066",
           }}
         >
           {CREATOR_HANDLE}

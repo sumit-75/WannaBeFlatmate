@@ -7,10 +7,10 @@ const CELL_WIDTH = 9;
 const FRAME_INTERVAL_MS = 45;
 
 const SHADE_COLORS = [
-  "rgba(153, 27, 27, 0.15)",
-  "rgba(185, 28, 28, 0.28)",
-  "rgba(200, 35, 35, 0.48)",
-  "rgba(185, 28, 28, 0.74)",
+  "rgba(0, 0, 255, 0.14)",
+  "rgba(0, 0, 255, 0.26)",
+  "rgba(0, 0, 255, 0.44)",
+  "rgba(0, 0, 255, 0.72)",
 ] as const;
 
 const CHAR_INDEX = new Map<string, number>();
@@ -47,155 +47,107 @@ interface BuildingSpec {
 }
 
 const BANGALORE_SKYLINE: readonly BuildingSpec[] = [
-  // Layer 1: Distant hazy horizon skyline bridging across the backdrop
-  {
-    centerRatio: 0.11,
-    widthCols: 12,
-    heightRatio: 0.56,
-    layer: 1,
-    roof: "flat-antenna",
-    facade: "distant-haze",
-    seedOffset: 11,
-  },
-  {
-    centerRatio: 0.25,
-    widthCols: 14,
-    heightRatio: 0.48,
-    layer: 1,
-    roof: "water-tank",
-    facade: "distant-haze",
-    seedOffset: 23,
-    minColsRequired: 64,
-  },
-  {
-    centerRatio: 0.39,
-    widthCols: 13,
-    heightRatio: 0.34,
-    layer: 1,
-    roof: "flat-antenna",
-    facade: "distant-haze",
-    seedOffset: 37,
-    minColsRequired: 84,
-  },
-  {
-    centerRatio: 0.51,
-    widthCols: 15,
-    heightRatio: 0.3,
-    layer: 1,
-    roof: "water-tank",
-    facade: "distant-haze",
-    seedOffset: 43,
-    minColsRequired: 96,
-  },
-  {
-    centerRatio: 0.63,
-    widthCols: 13,
-    heightRatio: 0.36,
-    layer: 1,
-    roof: "flat-antenna",
-    facade: "distant-haze",
-    seedOffset: 53,
-    minColsRequired: 84,
-  },
-  {
-    centerRatio: 0.77,
-    widthCols: 15,
-    heightRatio: 0.52,
-    layer: 1,
-    roof: "stepped-spire",
-    facade: "distant-haze",
-    seedOffset: 67,
-    minColsRequired: 64,
-  },
-  {
-    centerRatio: 0.9,
-    widthCols: 12,
-    heightRatio: 0.58,
-    layer: 1,
-    roof: "water-tank",
-    facade: "distant-haze",
-    seedOffset: 79,
-  },
+  // Layer 1: Dense distant horizon skyline spanning edge-to-edge (25 buildings)
+  ...[
+    [0.01, 7, 0.34, "water-tank"],
+    [0.05, 9, 0.44, "stepped-spire"],
+    [0.09, 7, 0.38, "flat-antenna"],
+    [0.13, 9, 0.46, "water-tank"],
+    [0.17, 7, 0.4, "flat-antenna"],
+    [0.21, 9, 0.43, "stepped-spire"],
+    [0.25, 7, 0.36, "water-tank"],
+    [0.29, 9, 0.39, "flat-antenna"],
+    [0.33, 7, 0.33, "water-tank"],
+    [0.37, 8, 0.3, "flat-antenna"],
+    [0.41, 7, 0.27, "water-tank"],
+    [0.45, 9, 0.25, "stepped-spire"],
+    [0.5, 7, 0.22, "flat-antenna"],
+    [0.54, 9, 0.26, "water-tank"],
+    [0.58, 7, 0.28, "flat-antenna"],
+    [0.62, 8, 0.31, "stepped-spire"],
+    [0.66, 7, 0.35, "water-tank"],
+    [0.7, 9, 0.4, "flat-antenna"],
+    [0.74, 7, 0.37, "water-tank"],
+    [0.78, 9, 0.45, "stepped-spire"],
+    [0.82, 7, 0.39, "flat-antenna"],
+    [0.86, 9, 0.47, "water-tank"],
+    [0.9, 7, 0.41, "flat-antenna"],
+    [0.94, 9, 0.45, "stepped-spire"],
+    [0.98, 7, 0.35, "water-tank"],
+  ].map(
+    ([centerRatio, widthCols, heightRatio, roof], i): BuildingSpec => ({
+      centerRatio: centerRatio as number,
+      widthCols: widthCols as number,
+      heightRatio: heightRatio as number,
+      layer: 1,
+      roof: roof as RoofStyle,
+      facade: "distant-haze",
+      seedOffset: 7 + i * 7,
+      minColsRequired:
+        (centerRatio as number) > 0.3 && (centerRatio as number) < 0.7 ? 72 : 0,
+    })
+  ),
 
-  // Layer 2: Midground Bangalore apartment blocks & glass offices
-  {
-    centerRatio: 0.05,
-    widthCols: 11,
-    heightRatio: 0.42,
-    layer: 2,
-    roof: "water-tank",
-    facade: "grid-apartments",
-    seedOffset: 101,
-    minColsRequired: 60,
-  },
-  {
-    centerRatio: 0.21,
-    widthCols: 15,
-    heightRatio: 0.54,
-    layer: 2,
-    roof: "gabled",
-    facade: "grid-apartments",
-    seedOffset: 113,
-  },
-  {
-    centerRatio: 0.33,
-    widthCols: 11,
-    heightRatio: 0.36,
-    layer: 2,
-    roof: "flat-antenna",
-    facade: "curtain-glass",
-    seedOffset: 127,
-    minColsRequired: 92,
-  },
-  {
-    centerRatio: 0.68,
-    widthCols: 12,
-    heightRatio: 0.38,
-    layer: 2,
-    roof: "gabled",
-    facade: "grid-apartments",
-    seedOffset: 139,
-    minColsRequired: 92,
-  },
-  {
-    centerRatio: 0.76,
-    widthCols: 14,
-    heightRatio: 0.5,
-    layer: 2,
-    roof: "flat-antenna",
-    facade: "curtain-glass",
-    seedOffset: 149,
-  },
-  {
-    centerRatio: 0.95,
-    widthCols: 11,
-    heightRatio: 0.45,
-    layer: 2,
-    roof: "water-tank",
-    facade: "grid-apartments",
-    seedOffset: 163,
-    minColsRequired: 60,
-  },
+  // Layer 2: Midground apartment blocks & glass offices (19 buildings)
+  ...[
+    [0.02, 7, 0.28, "water-tank", "grid-apartments", 64],
+    [0.07, 9, 0.36, "gabled", "grid-apartments", 0],
+    [0.12, 7, 0.32, "flat-antenna", "curtain-glass", 76],
+    [0.17, 9, 0.39, "gabled", "grid-apartments", 0],
+    [0.23, 7, 0.31, "flat-antenna", "curtain-glass", 64],
+    [0.28, 9, 0.35, "water-tank", "grid-apartments", 80],
+    [0.34, 7, 0.27, "gabled", "grid-apartments", 88],
+    [0.39, 7, 0.23, "flat-antenna", "curtain-glass", 104],
+    [0.45, 7, 0.2, "water-tank", "grid-apartments", 112],
+    [0.51, 9, 0.19, "flat-antenna", "curtain-glass", 120],
+    [0.56, 7, 0.21, "gabled", "grid-apartments", 112],
+    [0.62, 7, 0.24, "flat-antenna", "curtain-glass", 104],
+    [0.67, 7, 0.28, "water-tank", "grid-apartments", 88],
+    [0.72, 9, 0.35, "gabled", "grid-apartments", 80],
+    [0.77, 7, 0.33, "flat-antenna", "curtain-glass", 64],
+    [0.83, 9, 0.38, "water-tank", "grid-apartments", 0],
+    [0.88, 7, 0.31, "flat-antenna", "curtain-glass", 76],
+    [0.93, 9, 0.36, "gabled", "grid-apartments", 0],
+    [0.98, 7, 0.29, "water-tank", "grid-apartments", 64],
+  ].map(
+    ([centerRatio, widthCols, heightRatio, roof, facade, minCols], i): BuildingSpec => ({
+      centerRatio: centerRatio as number,
+      widthCols: widthCols as number,
+      heightRatio: heightRatio as number,
+      layer: 2,
+      roof: roof as RoofStyle,
+      facade: facade as FacadeStyle,
+      seedOffset: 201 + i * 11,
+      ...(minCols ? { minColsRequired: minCols as number } : {}),
+    })
+  ),
 
-  // Layer 3: Heroic foreground skyscrapers on flanks
-  {
-    centerRatio: 0.13,
-    widthCols: 15,
-    heightRatio: 0.64,
-    layer: 3,
-    roof: "stepped-spire",
-    facade: "ribbed-deco",
-    seedOffset: 211,
-  },
-  {
-    centerRatio: 0.87,
-    widthCols: 15,
-    heightRatio: 0.68,
-    layer: 3,
-    roof: "cantilever-deck",
-    facade: "curtain-glass",
-    seedOffset: 241,
-  },
+  // Layer 3: Compact foreground skyline & landmark towers (12 buildings)
+  ...[
+    [0.03, 7, 0.34, "water-tank", "grid-apartments", 88],
+    [0.09, 9, 0.44, "gabled", "grid-apartments", 68],
+    [0.15, 11, 0.5, "stepped-spire", "ribbed-deco", 0],
+    [0.21, 7, 0.34, "flat-antenna", "curtain-glass", 96],
+    [0.29, 9, 0.28, "water-tank", "grid-apartments", 104],
+    [0.42, 7, 0.2, "flat-antenna", "curtain-glass", 124],
+    [0.58, 7, 0.2, "gabled", "grid-apartments", 124],
+    [0.71, 9, 0.29, "flat-antenna", "curtain-glass", 104],
+    [0.79, 7, 0.35, "gabled", "grid-apartments", 96],
+    [0.85, 11, 0.52, "cantilever-deck", "curtain-glass", 0],
+    [0.91, 9, 0.43, "stepped-spire", "ribbed-deco", 68],
+    [0.97, 7, 0.35, "water-tank", "grid-apartments", 88],
+  ].map(
+    ([centerRatio, widthCols, heightRatio, roof, facade, minCols], i): BuildingSpec => ({
+      centerRatio: centerRatio as number,
+      widthCols: widthCols as number,
+      heightRatio: heightRatio as number,
+      layer: 3,
+      roof: roof as RoofStyle,
+      facade: facade as FacadeStyle,
+      seedOffset: 421 + i * 13,
+      ...(minCols ? { minColsRequired: minCols as number } : {}),
+    })
+  ),
 ] as const;
 
 type CellKind = "sky" | "wave" | "foliage" | "frame" | "wall" | "window" | "beacon";
@@ -364,7 +316,7 @@ export function AsciiHeroBackground({
       }
 
       // Pass 2: Layered Bangalore skyline buildings (distant -> midground -> foreground)
-      const scaleW = cols < 64 ? 0.72 : cols < 96 ? 0.86 : 1;
+      const scaleW = cols < 64 ? 0.8 : cols < 96 ? 0.9 : 1;
       const heightFactor = variant === "footer" ? 0.84 : 1;
 
       const sortedSpecs = [...BANGALORE_SKYLINE].sort(
@@ -376,14 +328,14 @@ export function AsciiHeroBackground({
           continue;
         }
 
-        let bWidth = Math.max(7, Math.round(spec.widthCols * scaleW));
+        let bWidth = Math.max(5, Math.round(spec.widthCols * scaleW));
         if (bWidth % 2 === 0) {
           bWidth += 1; // Odd width keeps symmetric spires & window bays crisp
         }
 
-        const maxRowsAllowed = Math.max(5, rows - 2);
+        const maxRowsAllowed = Math.max(4, rows - 2);
         const rawHeight = Math.round(rows * spec.heightRatio * heightFactor);
-        const bHeight = Math.max(5, Math.min(maxRowsAllowed, rawHeight));
+        const bHeight = Math.max(4, Math.min(maxRowsAllowed, rawHeight));
         const baseRow = rows - 1;
         const topRow = Math.max(1, baseRow - bHeight + 1);
         const centerCol = Math.round(spec.centerRatio * (cols - 1));
@@ -544,8 +496,8 @@ export function AsciiHeroBackground({
 
         // Rooftop architectural crown details
         if (spec.roof === "stepped-spire" && topRow >= 4) {
-          const tier1Half = Math.max(2, Math.floor(bWidth / 3));
-          const tier1Top = Math.max(2, topRow - 3);
+          const tier1Half = Math.max(1, Math.floor(bWidth / 3));
+          const tier1Top = Math.max(2, topRow - 2);
           fillRect(
             centerCol - tier1Half,
             tier1Top,
@@ -561,12 +513,11 @@ export function AsciiHeroBackground({
 
           if (tier1Top >= 3) {
             setCell(centerCol, tier1Top - 1, "│", frameShade, "frame");
-            setCell(centerCol, tier1Top - 2, "│", frameShade, "frame");
-            setCell(centerCol, tier1Top - 3, "^", 3, "beacon");
+            setCell(centerCol, tier1Top - 2, "^", 3, "beacon");
           }
         } else if (spec.roof === "cantilever-deck" && topRow >= 4) {
           // Bangalore cantilevered skydeck landmark crown
-          const wingExtend = Math.min(3, Math.floor(bWidth / 4));
+          const wingExtend = Math.min(2, Math.floor(bWidth / 4));
           const deckLeft = leftCol - wingExtend;
           const deckRight = rightCol + wingExtend;
           const deckBottom = topRow;
@@ -583,7 +534,7 @@ export function AsciiHeroBackground({
           setCell(deckRight, deckBottom, "╝", frameShade, "frame");
 
           if (deckTop >= 3) {
-            const coreHalf = 2;
+            const coreHalf = Math.min(2, Math.floor(bWidth / 4));
             fillRect(
               centerCol - coreHalf,
               deckTop - 1,
@@ -594,7 +545,7 @@ export function AsciiHeroBackground({
           }
         } else if (spec.roof === "gabled" && topRow >= 3) {
           const half = Math.floor(bWidth / 2);
-          const peakHeight = Math.min(3, Math.floor(half / 2));
+          const peakHeight = Math.max(1, Math.min(2, Math.floor(half / 2)));
           for (let step = 1; step <= peakHeight; step++) {
             const r = topRow - step;
             const span = Math.max(1, half - step * 2);
@@ -617,23 +568,29 @@ export function AsciiHeroBackground({
           const mastCol = centerCol - 1;
           setCell(mastCol, topRow - 1, "│", frameShade, "frame");
           setCell(mastCol, topRow - 2, "*", 3, "beacon");
-          setCell(centerCol + 2, topRow - 1, "┐", baseShade, "frame");
-          setCell(centerCol + 1, topRow - 1, "┌", baseShade, "frame");
+          if (bWidth >= 7) {
+            setCell(centerCol + 1, topRow - 1, "┌", baseShade, "frame");
+            setCell(centerCol + 2, topRow - 1, "┐", baseShade, "frame");
+          }
         } else if (spec.roof === "water-tank" && topRow >= 3) {
-          const tankLeft = centerCol - 2;
-          const tankRight = centerCol + 1;
-          setCell(tankLeft, topRow - 1, "┌", baseShade, "frame");
-          setCell(tankLeft + 1, topRow - 1, "=", baseShade, "frame");
-          setCell(tankLeft + 2, topRow - 1, "=", baseShade, "frame");
-          setCell(tankRight, topRow - 1, "┐", baseShade, "frame");
+          if (bWidth >= 7) {
+            setCell(centerCol - 2, topRow - 1, "┌", baseShade, "frame");
+            setCell(centerCol - 1, topRow - 1, "=", baseShade, "frame");
+            setCell(centerCol, topRow - 1, "=", baseShade, "frame");
+            setCell(centerCol + 1, topRow - 1, "┐", baseShade, "frame");
+          } else {
+            setCell(centerCol - 1, topRow - 1, "┌", baseShade, "frame");
+            setCell(centerCol, topRow - 1, "=", baseShade, "frame");
+            setCell(centerCol + 1, topRow - 1, "┐", baseShade, "frame");
+          }
         }
       }
 
-      // Pass 3: Subtle Garden City tree canopy tufts along foreground corners
+      // Pass 3: Subtle Garden City tree canopy tufts across foreground base
       const canopyRow = rows - 1;
       for (let c = 0; c < cols; c++) {
         const nx = c / Math.max(cols - 1, 1);
-        const onFlank = nx < 0.28 || nx > 0.72;
+        const onFlank = nx < 0.36 || nx > 0.64;
         if (!onFlank) {
           continue;
         }
@@ -920,9 +877,9 @@ export function AsciiHeroBackground({
         className="absolute inset-0"
         style={{
           backgroundImage: [
-            "radial-gradient(ellipse 85% 58% at 50% 96% in oklab, rgba(200, 35, 35, 0.12) 0%, rgba(200, 35, 35, 0.04) 50%, rgba(250, 246, 240, 0) 82%)",
-            "radial-gradient(ellipse 55% 42% at 86% 18% in oklab, rgba(185, 28, 28, 0.08) 0%, rgba(250, 246, 240, 0) 70%)",
-            "radial-gradient(ellipse 50% 42% at 14% 62% in oklab, rgba(185, 28, 28, 0.07) 0%, rgba(250, 246, 240, 0) 72%)",
+            "radial-gradient(ellipse 85% 58% at 50% 96% in oklab, rgba(0, 0, 255, 0.10) 0%, rgba(0, 0, 255, 0.03) 50%, rgba(255, 255, 255, 0) 82%)",
+            "radial-gradient(ellipse 55% 42% at 86% 18% in oklab, rgba(0, 0, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
+            "radial-gradient(ellipse 50% 42% at 14% 62% in oklab, rgba(0, 0, 255, 0.06) 0%, rgba(255, 255, 255, 0) 72%)",
           ].join(", "),
         }}
       />
@@ -941,8 +898,8 @@ export function AsciiHeroBackground({
         style={{
           background:
             variant === "footer"
-              ? "linear-gradient(to bottom in oklab, var(--background) 0%, rgba(250, 246, 240, 0) 100%)"
-              : "linear-gradient(to bottom in oklab, rgba(250, 246, 240, 0) 0%, var(--background) 100%)",
+              ? "linear-gradient(to bottom in oklab, var(--background) 0%, rgba(255, 255, 255, 0) 100%)"
+              : "linear-gradient(to bottom in oklab, rgba(255, 255, 255, 0) 0%, var(--background) 100%)",
         }}
       />
     </div>

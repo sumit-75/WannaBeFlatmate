@@ -29,8 +29,8 @@ export default function GlobalError({
           alignItems: "center",
           justifyContent: "center",
           padding: "24px",
-          backgroundColor: "#faf6f0",
-          color: "#1e1615",
+          backgroundColor: "#ffffff",
+          color: "#09091a",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
       >
@@ -39,7 +39,7 @@ export default function GlobalError({
             maxWidth: "460px",
             width: "100%",
             borderRadius: "12px",
-            border: "1px solid rgba(128,128,128,0.28)",
+            border: "1px solid rgba(0, 0, 255, 0.16)",
             padding: "24px",
           }}
         >
@@ -65,7 +65,7 @@ export default function GlobalError({
                 padding: "8px 16px",
                 borderRadius: "8px",
                 border: "none",
-                backgroundColor: "#d94f36",
+                backgroundColor: "#0000ff",
                 color: "#ffffff",
                 fontSize: "14px",
                 fontWeight: 600,
@@ -79,7 +79,7 @@ export default function GlobalError({
               style={{
                 padding: "8px 16px",
                 borderRadius: "8px",
-                border: "1px solid rgba(128,128,128,0.35)",
+                border: "1px solid rgba(0, 0, 255, 0.25)",
                 color: "inherit",
                 textDecoration: "none",
                 fontSize: "14px",

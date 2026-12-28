@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 export function LandingHero() {
   return (
-    <section className="relative isolate -mt-14 overflow-hidden border-b border-red-900/10 bg-background pt-14 text-foreground">
+    <section className="relative isolate -mt-14 overflow-hidden border-b border-[#0000ff]/12 bg-background pt-14 text-foreground">
       <AsciiHeroBackground />
 
       <div
@@ -15,7 +15,7 @@ export function LandingHero() {
         className="pointer-events-none absolute inset-x-0 top-10 h-80"
         style={{
           background:
-            "radial-gradient(ellipse 68% 60% at 50% 42% in oklab, rgba(250, 246, 240, 0.92) 0%, rgba(250, 246, 240, 0.65) 55%, rgba(250, 246, 240, 0) 88%)",
+            "radial-gradient(ellipse 68% 60% at 50% 42% in oklab, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.72) 55%, rgba(255, 255, 255, 0) 88%)",
         }}
       />
 
@@ -41,7 +41,7 @@ export function LandingHero() {
           <Button
             asChild
             size="lg"
-            className="h-10 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_12px_28px_-6px_rgba(185,28,28,0.45)] hover:bg-primary/90"
+            className="h-10 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-[0_12px_28px_-6px_rgba(0,0,255,0.4)] hover:bg-primary/90"
           >
             <BrowseFeedLink>
               <span>Explore Bangalore feed</span>
@@ -52,7 +52,7 @@ export function LandingHero() {
             asChild
             size="lg"
             variant="outline"
-            className="h-10 rounded-full border-red-900/20 bg-card/95 px-6 text-sm font-semibold text-foreground shadow-xs hover:border-primary/45 hover:bg-card"
+            className="h-10 rounded-full border-[#0000ff]/22 bg-card/95 px-6 text-sm font-semibold text-foreground shadow-xs hover:border-primary/50 hover:bg-card"
           >
             <Link href="/new">
               <PlusCircle className="size-4 text-primary" aria-hidden="true" />

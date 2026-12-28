@@ -71,7 +71,7 @@ export function HeroFeatureShowcase() {
           return (
             <article
               key={item.code}
-              className="group flex flex-col gap-3 rounded-2xl border border-red-900/12 bg-card/95 p-5 shadow-xs contain-[layout_style_paint] transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-primary/40"
+              className="group flex flex-col gap-3 rounded-2xl border border-[#0000ff]/14 bg-card/95 p-5 shadow-xs contain-[layout_style_paint] transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-primary/45"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex size-9 items-center justify-center rounded-xl border border-primary/15 bg-primary/[0.08] text-primary transition-colors group-hover:bg-primary/12">

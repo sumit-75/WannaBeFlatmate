@@ -20,7 +20,7 @@ export function Navbar() {
             <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs transition-transform duration-200 group-hover:scale-105">
               <Home className="size-4" aria-hidden="true" />
             </span>
-            <span className="truncate font-display text-base font-normal tracking-normal text-foreground [text-shadow:0_1px_10px_rgba(250,246,240,0.85)] sm:text-lg">
+            <span className="truncate font-display text-base font-normal tracking-normal text-foreground [text-shadow:0_1px_10px_rgba(255,255,255,0.9)] sm:text-lg">
               {APP_NAME}
             </span>
             <Badge variant="secondary" className="hidden sm:inline-flex">
@@ -30,7 +30,7 @@ export function Navbar() {
 
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-1 text-sm font-medium text-foreground/85 [text-shadow:0_1px_8px_rgba(250,246,240,0.8)] md:flex"
+            className="hidden items-center gap-1 text-sm font-medium text-foreground/85 [text-shadow:0_1px_8px_rgba(255,255,255,0.85)] md:flex"
           >
             <BrowseFeedLink className="rounded-md px-2.5 py-1.5 transition-colors duration-200 hover:bg-foreground/[0.06] hover:text-foreground">
               Browse

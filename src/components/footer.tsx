@@ -36,7 +36,7 @@ function XMarkIcon({ className }: { className?: string }) {
 
 export function Footer() {
   return (
-    <footer className="relative isolate overflow-hidden border-t border-red-900/15 bg-background text-foreground">
+    <footer className="relative isolate overflow-hidden border-t border-[#0000ff]/14 bg-background text-foreground">
       <AsciiHeroBackground variant="footer" />
 
       <div
@@ -44,7 +44,7 @@ export function Footer() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 75% 75% at 50% 42% in oklab, rgba(250, 246, 240, 0.84) 0%, rgba(250, 246, 240, 0.45) 62%, rgba(250, 246, 240, 0) 100%)",
+            "radial-gradient(ellipse 75% 75% at 50% 42% in oklab, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.5) 62%, rgba(255, 255, 255, 0) 100%)",
         }}
       />
 
@@ -73,7 +73,7 @@ export function Footer() {
                 href={CREATOR_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-8 items-center gap-2 rounded-full border border-red-900/18 bg-card/95 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-8 items-center gap-2 rounded-full border border-[#0000ff]/18 bg-card/95 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <XMarkIcon className="size-3.5 text-primary" />
                 <span>Built by {CREATOR_HANDLE}</span>
@@ -143,7 +143,7 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-red-900/15 pt-5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
+        <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-[#0000ff]/14 pt-5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
           <p>{LISTING_DISCLAIMER}</p>
           <a
             href={CREATOR_URL}
