@@ -25,6 +25,11 @@ import {
 } from "@/lib/validations/listing";
 import { AreaCombobox } from "@/components/area-combobox";
 import { PhotoUploader } from "@/components/photo-uploader";
+import {
+  InstagramIcon,
+  LinkedinIcon,
+  XBrandIcon,
+} from "@/components/social-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -95,10 +100,18 @@ export function ListingForm({
       photos: [],
       whatsapp: "",
       telegram: "",
+      instagram: "",
+      linkedin: "",
+      xHandle: "",
     },
   });
 
   const isSubmitting = form.formState.isSubmitting;
+  const listingType = useWatch({
+    control: form.control,
+    name: "type",
+  });
+  const isSeeking = listingType === "SEEKING";
   const descriptionValue = useWatch({
     control: form.control,
     name: "description",
@@ -136,10 +149,15 @@ export function ListingForm({
   };
 
   const onSubmit = async (values: ListingFormValues) => {
+    const payload: ListingFormValues =
+      values.type === "SEEKING"
+        ? { ...values, photos: [] }
+        : { ...values, instagram: "", linkedin: "", xHandle: "" };
+
     const result =
       mode === "edit" && listingId
-        ? await editListingAction(listingId, values)
-        : await createListingAction(values);
+        ? await editListingAction(listingId, payload)
+        : await createListingAction(payload);
 
     if (!result.ok) {
       if (result.fieldErrors) {
@@ -293,7 +311,11 @@ export function ListingForm({
                   </FormDescription>
                   <FormControl>
                     <Input
-                      placeholder="Private room in sunny 2BHK near Koramangala 4th Block"
+                      placeholder={
+                        isSeeking
+                          ? "Backend engineer moving to BLR looking for private room in HSR"
+                          : "Private room in sunny 2BHK near Koramangala 4th Block"
+                      }
                       maxLength={120}
                       enterKeyHint="next"
                       disabled={disabled || isSubmitting}
@@ -380,14 +402,19 @@ export function ListingForm({
                     </span>
                   </div>
                   <FormDescription>
-                    Mention flat setup, amenities, commute, house rules, or your
-                    work/move-in context.
+                    {isSeeking
+                      ? "Introduce yourself — work or college, lifestyle, preferred flat setup, and move-in timeline."
+                      : "Mention flat setup, amenities, commute, house rules, or current flatmates."}
                   </FormDescription>
                   <FormControl>
                     <Textarea
                       rows={5}
                       maxLength={2000}
-                      placeholder="24F SDE working near EGL looking for a chill flatmate. Room has attached balcony, cook & maid already sorted..."
+                      placeholder={
+                        isSeeking
+                          ? "24M SDE joining a team near HSR 27th Main. Quiet during weekday calls, non-smoker, looking for a chill 2BHK/3BHK flatmate setup..."
+                          : "24F SDE working near EGL looking for a chill flatmate. Room has attached balcony, cook & maid already sorted..."
+                      }
                       disabled={disabled || isSubmitting}
                       {...field}
                     />
@@ -401,7 +428,11 @@ export function ListingForm({
 
         <Card>
           <CardHeader>
-            <CardTitle>Rent, Room &amp; Preferences</CardTitle>
+            <CardTitle>
+              {isSeeking
+                ? "Budget, Room & Preferences"
+                : "Rent, Room & Preferences"}
+            </CardTitle>
             <CardDescription>
               All amounts in INR per month. Calendar dates stay exact across
               timezones.
@@ -413,7 +444,9 @@ export function ListingForm({
               name="rent"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Monthly Rent (₹) *</FormLabel>
+                  <FormLabel>
+                    {isSeeking ? "Monthly Budget (₹) *" : "Monthly Rent (₹) *"}
+                  </FormLabel>
                   <FormControl>
                     <Input
                       type="text"
@@ -431,7 +464,11 @@ export function ListingForm({
                       }}
                     />
                   </FormControl>
-                  <FormDescription>Per person / room monthly rent.</FormDescription>
+                  <FormDescription>
+                    {isSeeking
+                      ? "Maximum monthly rent you're comfortable with."
+                      : "Per person / room monthly rent."}
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -442,7 +479,9 @@ export function ListingForm({
               name="deposit"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Security Deposit (₹) *</FormLabel>
+                  <FormLabel>
+                    {isSeeking ? "Max Deposit (₹) *" : "Security Deposit (₹) *"}
+                  </FormLabel>
                   <FormControl>
                     <Input
                       type="text"
@@ -460,7 +499,11 @@ export function ListingForm({
                       }}
                     />
                   </FormControl>
-                  <FormDescription>Enter 0 if no deposit.</FormDescription>
+                  <FormDescription>
+                    {isSeeking
+                      ? "Enter 0 if you prefer zero-deposit places."
+                      : "Enter 0 if no deposit."}
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -524,7 +567,9 @@ export function ListingForm({
               name="availableFrom"
               render={({ field }) => (
                 <FormItem className="sm:col-span-2">
-                  <FormLabel>Available From *</FormLabel>
+                  <FormLabel>
+                    {isSeeking ? "Move-in From *" : "Available From *"}
+                  </FormLabel>
                   <FormControl>
                     <Input
                       type="date"
@@ -594,34 +639,129 @@ export function ListingForm({
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Photos (Optional)</CardTitle>
-            <CardDescription>
-              Upload up to 3 clear photos of the room, hall, or society. First
-              photo becomes the cover card image.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <FormField
-              control={form.control}
-              name="photos"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <PhotoUploader
-                      value={field.value}
-                      onChange={field.onChange}
-                      isConfigured={isUploadThingConfigured}
-                      disabled={disabled || isSubmitting}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </CardContent>
-        </Card>
+        {isSeeking ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>Social Profiles (Optional)</CardTitle>
+              <CardDescription>
+                Share your Instagram, LinkedIn, or X handle so flatmates with a
+                room can check your profile before connecting. Only revealed to
+                signed-in users.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-5 sm:grid-cols-3">
+              <FormField
+                control={form.control}
+                name="instagram"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5">
+                      <InstagramIcon className="size-3.5 text-primary" />
+                      <span>Instagram</span>
+                    </FormLabel>
+                    <FormDescription>Handle or profile URL</FormDescription>
+                    <FormControl>
+                      <Input
+                        type="text"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        placeholder="@username"
+                        enterKeyHint="next"
+                        disabled={disabled || isSubmitting}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="linkedin"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5">
+                      <LinkedinIcon className="size-3.5 text-primary" />
+                      <span>LinkedIn</span>
+                    </FormLabel>
+                    <FormDescription>linkedin.com/in/… or handle</FormDescription>
+                    <FormControl>
+                      <Input
+                        type="text"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        placeholder="in/your-name"
+                        enterKeyHint="next"
+                        disabled={disabled || isSubmitting}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="xHandle"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-1.5">
+                      <XBrandIcon className="size-3.5 text-primary" />
+                      <span>X (Twitter)</span>
+                    </FormLabel>
+                    <FormDescription>Handle or x.com URL</FormDescription>
+                    <FormControl>
+                      <Input
+                        type="text"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        placeholder="@handle"
+                        enterKeyHint="next"
+                        disabled={disabled || isSubmitting}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+          </Card>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>Photos (Optional)</CardTitle>
+              <CardDescription>
+                Upload up to 3 clear photos of the room, hall, or society. First
+                photo becomes the cover card image.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FormField
+                control={form.control}
+                name="photos"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <PhotoUploader
+                        value={field.value}
+                        onChange={field.onChange}
+                        isConfigured={isUploadThingConfigured}
+                        disabled={disabled || isSubmitting}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>

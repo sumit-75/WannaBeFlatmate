@@ -17,6 +17,7 @@ import {
   formatRoomTypeLabel,
 } from "@/lib/format";
 import type { FeedListingItem } from "@/lib/listings-queries";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -26,9 +27,11 @@ interface ListingCardProps {
 }
 
 export function ListingCard({ listing, index }: ListingCardProps) {
-  const coverPhoto = listing.photos[0];
+  const isSeeking = listing.type === "SEEKING";
+  const coverPhoto = isSeeking ? undefined : listing.photos[0];
   const isPriorityCard = index < 2;
-  const visibleTags = listing.tags.slice(0, 3);
+  const maxTags = isSeeking ? 5 : 3;
+  const visibleTags = listing.tags.slice(0, maxTags);
   const extraTagCount = Math.max(0, listing.tags.length - visibleTags.length);
 
   return (
@@ -37,65 +40,95 @@ export function ListingCard({ listing, index }: ListingCardProps) {
       className="group block rounded-xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <Card className="h-full gap-0 py-0 contain-[layout_style_paint] transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:ring-primary/40">
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-xl bg-muted">
-          {coverPhoto ? (
-            <Image
-              src={coverPhoto}
-              alt={`${listing.title} in ${listing.area}`}
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              loading={isPriorityCard ? "eager" : "lazy"}
-              fetchPriority={isPriorityCard ? "high" : undefined}
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-primary/10 via-muted to-accent/40 p-4 text-center">
-              <span className="inline-flex size-10 items-center justify-center rounded-full bg-background/80 text-primary shadow-xs">
-                <Home className="size-5" />
-              </span>
-              <span className="line-clamp-1 text-xs font-medium text-muted-foreground">
-                {listing.area} · {formatRoomTypeLabel(listing.roomType)}
+        {!isSeeking ? (
+          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-t-xl bg-muted">
+            {coverPhoto ? (
+              <Image
+                src={coverPhoto}
+                alt={`${listing.title} in ${listing.area}`}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                loading={isPriorityCard ? "eager" : "lazy"}
+                fetchPriority={isPriorityCard ? "high" : undefined}
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-primary/10 via-muted to-accent/40 p-4 text-center">
+                <span className="inline-flex size-10 items-center justify-center rounded-full bg-background/80 text-primary shadow-xs">
+                  <Home className="size-5" />
+                </span>
+                <span className="line-clamp-1 text-xs font-medium text-muted-foreground">
+                  {listing.area} · {formatRoomTypeLabel(listing.roomType)}
+                </span>
+              </div>
+            )}
+
+            <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
+              <Badge variant="default" className="shadow-xs">
+                {formatListingTypeShort(listing.type)}
+              </Badge>
+              {listing.photos.length > 1 ? (
+                <Badge
+                  variant="secondary"
+                  className="bg-background/95 text-foreground"
+                >
+                  <Camera className="size-3" />
+                  <span>{listing.photos.length}</span>
+                </Badge>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        <CardContent
+          className={cn(
+            "flex flex-1 flex-col gap-3",
+            isSeeking ? "p-4 sm:p-5" : "p-4"
+          )}
+        >
+          {isSeeking ? (
+            <div className="flex items-center justify-between gap-2">
+              <Badge variant="secondary">
+                {formatListingTypeShort(listing.type)}
+              </Badge>
+              <span className="text-xs text-muted-foreground">
+                {listing.deposit > 0
+                  ? `Max deposit ${formatCompactInr(listing.deposit)}`
+                  : "Zero deposit"}
               </span>
             </div>
-          )}
+          ) : null}
 
-          <div className="absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
-            <Badge
-              variant={listing.type === "OFFERING" ? "default" : "secondary"}
-              className="shadow-xs"
-            >
-              {formatListingTypeShort(listing.type)}
-            </Badge>
-            {listing.photos.length > 1 ? (
-              <Badge
-                variant="secondary"
-                className="bg-background/95 text-foreground"
-              >
-                <Camera className="size-3" />
-                <span>{listing.photos.length}</span>
-              </Badge>
-            ) : null}
-          </div>
-        </div>
-
-        <CardContent className="flex flex-1 flex-col gap-3 p-4">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="text-lg font-bold tracking-tight">
+            <p
+              className={cn(
+                "font-bold tracking-tight",
+                isSeeking ? "text-xl" : "text-lg"
+              )}
+            >
               ₹{formatInr(listing.rent)}
               <span className="text-xs font-normal text-muted-foreground">
-                /mo
+                {isSeeking ? "/mo budget" : "/mo"}
               </span>
             </p>
-            <span className="text-xs text-muted-foreground">
-              {listing.deposit > 0
-                ? `Deposit ${formatCompactInr(listing.deposit)}`
-                : "Zero deposit"}
-            </span>
+            {!isSeeking ? (
+              <span className="text-xs text-muted-foreground">
+                {listing.deposit > 0
+                  ? `Deposit ${formatCompactInr(listing.deposit)}`
+                  : "Zero deposit"}
+              </span>
+            ) : null}
           </div>
 
           <h2 className="line-clamp-2 text-base leading-snug font-semibold tracking-tight group-hover:text-primary">
             {listing.title}
           </h2>
+
+          {isSeeking ? (
+            <p className="line-clamp-4 text-sm leading-relaxed text-muted-foreground">
+              {listing.description}
+            </p>
+          ) : null}
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1 font-medium text-foreground">
@@ -117,7 +150,12 @@ export function ListingCard({ listing, index }: ListingCardProps) {
           </div>
 
           {visibleTags.length > 0 ? (
-            <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+            <div
+              className={cn(
+                "mt-auto flex flex-wrap gap-1.5",
+                isSeeking ? "border-t border-border/60 pt-3" : "pt-1"
+              )}
+            >
               {visibleTags.map((tag) => (
                 <Badge key={tag} variant="outline" className="text-[11px]">
                   {tag}

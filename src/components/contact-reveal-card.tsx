@@ -6,8 +6,14 @@ import {
   Send,
 } from "lucide-react";
 import type { RevealedListingContact } from "@/lib/listings-queries";
+import type { ListingType } from "@/types";
 import { CopyInlineButton } from "@/components/copy-inline-button";
 import { SignInDialog } from "@/components/sign-in-dialog";
+import {
+  InstagramIcon,
+  LinkedinIcon,
+  XBrandIcon,
+} from "@/components/social-icons";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,10 +26,14 @@ import {
 interface ContactRevealCardProps {
   listingId: string;
   listingTitle: string;
+  listingType: ListingType;
   area: string;
   status: string;
   hasWhatsapp: boolean;
   hasTelegram: boolean;
+  hasInstagram: boolean;
+  hasLinkedin: boolean;
+  hasX: boolean;
   revealedContact: RevealedListingContact | null;
   isSignedIn: boolean;
   isGoogleConfigured: boolean;
@@ -42,15 +52,53 @@ function formatWaHref(
 export function ContactRevealCard({
   listingId,
   listingTitle,
+  listingType,
   area,
   status,
   hasWhatsapp,
   hasTelegram,
+  hasInstagram,
+  hasLinkedin,
+  hasX,
   revealedContact,
   isSignedIn,
   isGoogleConfigured,
 }: ContactRevealCardProps) {
   const isFilled = status === "FILLED" || revealedContact?.isFilled === true;
+  const hasAnySocial =
+    listingType === "SEEKING" && (hasInstagram || hasLinkedin || hasX);
+
+  const socialProfiles = revealedContact
+    ? [
+        revealedContact.instagram
+          ? {
+              key: "instagram",
+              label: "Instagram",
+              display: `@${revealedContact.instagram}`,
+              href: `https://instagram.com/${encodeURIComponent(revealedContact.instagram)}`,
+              Icon: InstagramIcon,
+            }
+          : null,
+        revealedContact.linkedin
+          ? {
+              key: "linkedin",
+              label: "LinkedIn",
+              display: `in/${revealedContact.linkedin}`,
+              href: `https://www.linkedin.com/in/${revealedContact.linkedin}`,
+              Icon: LinkedinIcon,
+            }
+          : null,
+        revealedContact.xHandle
+          ? {
+              key: "x",
+              label: "X",
+              display: `@${revealedContact.xHandle}`,
+              href: `https://x.com/${encodeURIComponent(revealedContact.xHandle)}`,
+              Icon: XBrandIcon,
+            }
+          : null,
+      ].filter((item): item is NonNullable<typeof item> => item !== null)
+    : [];
 
   return (
     <Card>
@@ -63,8 +111,12 @@ export function ContactRevealCard({
           {isFilled
             ? "This listing has already been marked as filled."
             : isSignedIn
-              ? "Reach out directly on WhatsApp or Telegram."
-              : "Sign in with Google to view WhatsApp or Telegram contact details."}
+              ? hasAnySocial
+                ? "Reach out on WhatsApp or Telegram, or check their social profiles."
+                : "Reach out directly on WhatsApp or Telegram."
+              : hasAnySocial
+                ? "Sign in with Google to view WhatsApp, Telegram, or linked social profiles."
+                : "Sign in with Google to view WhatsApp or Telegram contact details."}
         </CardDescription>
       </CardHeader>
 
@@ -90,6 +142,24 @@ export function ContactRevealCard({
                 <span className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1">
                   <Send className="size-3" />
                   Telegram available
+                </span>
+              ) : null}
+              {hasInstagram ? (
+                <span className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1">
+                  <InstagramIcon className="size-3" />
+                  Instagram linked
+                </span>
+              ) : null}
+              {hasLinkedin ? (
+                <span className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1">
+                  <LinkedinIcon className="size-3" />
+                  LinkedIn linked
+                </span>
+              ) : null}
+              {hasX ? (
+                <span className="inline-flex items-center gap-1 rounded-md border bg-muted/40 px-2 py-1">
+                  <XBrandIcon className="size-3" />
+                  X linked
                 </span>
               ) : null}
             </div>
@@ -170,6 +240,45 @@ export function ContactRevealCard({
                     <ExternalLink className="size-3.5" />
                   </a>
                 </Button>
+              </div>
+            ) : null}
+
+            {socialProfiles.length > 0 ? (
+              <div className="flex flex-col gap-2 rounded-lg border bg-muted/20 p-2.5">
+                <span className="text-xs font-medium text-muted-foreground">
+                  Social profiles
+                </span>
+                <div className="flex flex-col gap-1.5">
+                  {socialProfiles.map((profile) => {
+                    const Icon = profile.Icon;
+                    return (
+                      <Button
+                        key={profile.key}
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="w-full justify-between px-2.5 font-normal"
+                      >
+                        <a
+                          href={profile.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <Icon className="size-3.5 shrink-0 text-primary" />
+                            <span className="text-xs font-medium">
+                              {profile.label}
+                            </span>
+                            <span className="truncate font-mono text-xs text-muted-foreground">
+                              {profile.display}
+                            </span>
+                          </span>
+                          <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
+                        </a>
+                      </Button>
+                    );
+                  })}
+                </div>
               </div>
             ) : null}
           </div>

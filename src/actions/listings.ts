@@ -14,8 +14,11 @@ import { prisma } from "@/lib/db";
 import { isDatabaseConfigured } from "@/lib/env";
 import {
   listingFormSchema,
+  normalizeInstagram,
+  normalizeLinkedin,
   normalizeTelegram,
   normalizeWhatsapp,
+  normalizeXHandle,
   parseCalendarDate,
   type ListingFormValues,
 } from "@/lib/validations/listing";
@@ -39,6 +42,62 @@ function generateListingSlugId(area: string, title: string): string {
   const titleSlug = slugifySegment(title, 26) || "listing";
   const suffix = crypto.randomBytes(3).toString("hex");
   return `${areaSlug}-${titleSlug}-${suffix}`;
+}
+
+function normalizeListingWriteFields(data: ListingFormValues) {
+  const availableFrom = parseCalendarDate(data.availableFrom);
+  if (!availableFrom) {
+    return {
+      ok: false as const,
+      error: "Choose a valid move-in date.",
+      fieldErrors: { availableFrom: ["Choose a valid move-in date"] },
+    };
+  }
+
+  const whatsapp = data.whatsapp ? normalizeWhatsapp(data.whatsapp) : null;
+  const telegram = data.telegram ? normalizeTelegram(data.telegram) : null;
+
+  if (!whatsapp && !telegram) {
+    return {
+      ok: false as const,
+      error: "Provide at least a valid WhatsApp number or Telegram username.",
+    };
+  }
+
+  const isSeeking = data.type === "SEEKING";
+  const tags = Array.from(
+    new Set(data.tags.map((tag) => tag.trim()).filter(Boolean))
+  );
+  // Seekers do not attach room photos; hosts do not attach seeker social profiles
+  const photos = isSeeking ? [] : Array.from(new Set(data.photos));
+  const instagram =
+    isSeeking && data.instagram ? normalizeInstagram(data.instagram) : null;
+  const linkedin =
+    isSeeking && data.linkedin ? normalizeLinkedin(data.linkedin) : null;
+  const xHandle =
+    isSeeking && data.xHandle ? normalizeXHandle(data.xHandle) : null;
+
+  return {
+    ok: true as const,
+    fields: {
+      type: data.type,
+      title: data.title,
+      description: data.description,
+      area: data.area,
+      rent: data.rent,
+      deposit: data.deposit,
+      roomType: data.roomType,
+      availableFrom,
+      genderPreference: data.genderPreference,
+      tags,
+      photos,
+      whatsapp,
+      telegram,
+      instagram,
+      linkedin,
+      xHandle,
+    },
+  };
 }
 
 export async function createListingAction(
@@ -70,34 +129,11 @@ export async function createListingAction(
     };
   }
 
-  const data = parsed.data;
-  const availableFromDate = parseCalendarDate(data.availableFrom);
-  if (!availableFromDate) {
-    return {
-      ok: false,
-      error: "Choose a valid move-in date.",
-      fieldErrors: { availableFrom: ["Choose a valid move-in date"] },
-    };
+  const normalized = normalizeListingWriteFields(parsed.data);
+  if (!normalized.ok) {
+    return normalized;
   }
 
-  const normalizedWhatsapp = data.whatsapp
-    ? normalizeWhatsapp(data.whatsapp)
-    : null;
-  const normalizedTelegram = data.telegram
-    ? normalizeTelegram(data.telegram)
-    : null;
-
-  if (!normalizedWhatsapp && !normalizedTelegram) {
-    return {
-      ok: false,
-      error: "Provide at least a valid WhatsApp number or Telegram username.",
-    };
-  }
-
-  const uniqueTags = Array.from(
-    new Set(data.tags.map((tag) => tag.trim()).filter(Boolean))
-  );
-  const uniquePhotos = Array.from(new Set(data.photos));
   const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
   const result = await prisma.$transaction(async (tx) => {
@@ -132,21 +168,12 @@ export async function createListingAction(
 
     const created = await tx.listing.create({
       data: {
-        id: generateListingSlugId(data.area, data.title),
+        id: generateListingSlugId(
+          normalized.fields.area,
+          normalized.fields.title
+        ),
         userId: user.id,
-        type: data.type,
-        title: data.title,
-        description: data.description,
-        area: data.area,
-        rent: data.rent,
-        deposit: data.deposit,
-        roomType: data.roomType,
-        availableFrom: availableFromDate,
-        genderPreference: data.genderPreference,
-        tags: uniqueTags,
-        photos: uniquePhotos,
-        whatsapp: normalizedWhatsapp,
-        telegram: normalizedTelegram,
+        ...normalized.fields,
         status: "ACTIVE",
       },
       select: { id: true },
@@ -193,28 +220,9 @@ export async function editListingAction(
     return { ok: false, error: firstIssue, fieldErrors };
   }
 
-  const data = parsed.data;
-  const availableFromDate = parseCalendarDate(data.availableFrom);
-  if (!availableFromDate) {
-    return {
-      ok: false,
-      error: "Choose a valid move-in date.",
-      fieldErrors: { availableFrom: ["Choose a valid move-in date"] },
-    };
-  }
-
-  const normalizedWhatsapp = data.whatsapp
-    ? normalizeWhatsapp(data.whatsapp)
-    : null;
-  const normalizedTelegram = data.telegram
-    ? normalizeTelegram(data.telegram)
-    : null;
-
-  if (!normalizedWhatsapp && !normalizedTelegram) {
-    return {
-      ok: false,
-      error: "Provide at least a valid WhatsApp number or Telegram username.",
-    };
+  const normalized = normalizeListingWriteFields(parsed.data);
+  if (!normalized.ok) {
+    return normalized;
   }
 
   const existing = await prisma.listing.findUnique({
@@ -230,28 +238,9 @@ export async function editListingAction(
     return { ok: false, error: "You can only edit your own listings." };
   }
 
-  const uniqueTags = Array.from(
-    new Set(data.tags.map((tag) => tag.trim()).filter(Boolean))
-  );
-  const uniquePhotos = Array.from(new Set(data.photos));
-
   await prisma.listing.update({
     where: { id: existing.id },
-    data: {
-      type: data.type,
-      title: data.title,
-      description: data.description,
-      area: data.area,
-      rent: data.rent,
-      deposit: data.deposit,
-      roomType: data.roomType,
-      availableFrom: availableFromDate,
-      genderPreference: data.genderPreference,
-      tags: uniqueTags,
-      photos: uniquePhotos,
-      whatsapp: normalizedWhatsapp,
-      telegram: normalizedTelegram,
-    },
+    data: normalized.fields,
   });
 
   revalidatePath("/");

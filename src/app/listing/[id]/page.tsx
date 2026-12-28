@@ -221,6 +221,7 @@ async function ListingDetailContent({
             photos={listing.photos}
             title={listing.title}
             area={listing.area}
+            listingType={listing.type}
           />
 
           <div className="flex flex-col gap-3">
@@ -264,14 +265,18 @@ async function ListingDetailContent({
             <CardContent className="grid grid-cols-2 gap-4 py-4 sm:grid-cols-4">
               <div className="flex flex-col gap-0.5">
                 <span className="text-xs text-muted-foreground">
-                  Monthly Rent
+                  {listing.type === "SEEKING"
+                    ? "Monthly Budget"
+                    : "Monthly Rent"}
                 </span>
                 <span className="text-lg font-bold">
                   ₹{formatInr(listing.rent)}
                 </span>
               </div>
               <div className="flex flex-col gap-0.5">
-                <span className="text-xs text-muted-foreground">Deposit</span>
+                <span className="text-xs text-muted-foreground">
+                  {listing.type === "SEEKING" ? "Max Deposit" : "Deposit"}
+                </span>
                 <span className="text-lg font-bold">
                   {listing.deposit > 0
                     ? `₹${formatInr(listing.deposit)}`
@@ -287,7 +292,9 @@ async function ListingDetailContent({
               </div>
               <div className="flex flex-col gap-0.5">
                 <span className="text-xs text-muted-foreground">
-                  Available From
+                  {listing.type === "SEEKING"
+                    ? "Move-in From"
+                    : "Available From"}
                 </span>
                 <span className="inline-flex items-center gap-1 text-sm font-medium">
                   <Calendar className="size-4 text-primary" />
@@ -358,10 +365,14 @@ async function ListingDetailContent({
           <ContactRevealCard
             listingId={listing.id}
             listingTitle={listing.title}
+            listingType={listing.type}
             area={listing.area}
             status={listing.status}
             hasWhatsapp={listing.hasWhatsapp}
             hasTelegram={listing.hasTelegram}
+            hasInstagram={listing.hasInstagram}
+            hasLinkedin={listing.hasLinkedin}
+            hasX={listing.hasX}
             revealedContact={revealedContact}
             isSignedIn={viewer !== null}
             isGoogleConfigured={isGoogleConfigured}

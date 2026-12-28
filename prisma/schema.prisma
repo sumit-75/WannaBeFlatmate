@@ -111,6 +111,9 @@ model Listing {
   photos           String[]         @default([])
   whatsapp         String?
   telegram         String?
+  instagram        String?
+  linkedin         String?
+  xHandle          String?
   status           ListingStatus    @default(ACTIVE)
   reportCount      Int              @default(0)
   createdAt        DateTime         @default(now())

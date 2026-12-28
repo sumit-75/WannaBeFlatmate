@@ -2,23 +2,49 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Home } from "lucide-react";
+import { Home, UserSearch } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { ListingType } from "@/types";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface ListingGalleryProps {
   photos: string[];
   title: string;
   area: string;
+  listingType?: ListingType;
 }
 
-export function ListingGallery({ photos, title, area }: ListingGalleryProps) {
+export function ListingGallery({
+  photos,
+  title,
+  area,
+  listingType = "OFFERING",
+}: ListingGalleryProps) {
   const [selectedIndex, setSelectedIndex] = React.useState(0);
   const [loadedUrls, setLoadedUrls] = React.useState<Record<string, boolean>>(
     {}
   );
 
   if (photos.length === 0) {
+    if (listingType === "SEEKING") {
+      return (
+        <div className="flex items-center gap-3.5 rounded-xl border bg-gradient-to-br from-primary/10 via-muted/70 to-accent/30 p-4 sm:p-5">
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-background/90 text-primary shadow-xs">
+            <UserSearch className="size-5" aria-hidden="true" />
+          </span>
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <p className="text-sm font-medium text-foreground">
+              Looking for a flatmate / room in {area}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Check the contact card to reveal WhatsApp, Telegram, or linked
+              social profiles.
+            </p>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-xl border bg-gradient-to-br from-primary/10 via-muted to-accent/30 p-6 text-center">
         <span className="inline-flex size-12 items-center justify-center rounded-full bg-background/90 text-primary shadow-xs">

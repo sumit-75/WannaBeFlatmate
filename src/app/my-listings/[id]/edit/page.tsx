@@ -90,6 +90,9 @@ async function EditListingContent({
           photos: listing.photos,
           whatsapp: listing.whatsapp ?? "",
           telegram: listing.telegram ? `@${listing.telegram}` : "",
+          instagram: listing.instagram ? `@${listing.instagram}` : "",
+          linkedin: listing.linkedin ? `in/${listing.linkedin}` : "",
+          xHandle: listing.xHandle ? `@${listing.xHandle}` : "",
         }}
       />
     </div>

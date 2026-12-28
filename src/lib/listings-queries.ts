@@ -23,6 +23,7 @@ export interface FeedListingItem {
   id: string;
   type: ListingType;
   title: string;
+  description: string;
   area: string;
   rent: number;
   deposit: number;
@@ -65,6 +66,9 @@ export interface PublicListingDetail {
   updatedAt: Date;
   hasWhatsapp: boolean;
   hasTelegram: boolean;
+  hasInstagram: boolean;
+  hasLinkedin: boolean;
+  hasX: boolean;
   user: {
     id: string;
     name: string | null;
@@ -178,6 +182,7 @@ export async function getPublicFeedListings(
       id: true,
       type: true,
       title: true,
+      description: true,
       area: true,
       rent: true,
       deposit: true,
@@ -224,6 +229,7 @@ export const getHeroShowcaseSummary = cache(async function getHeroShowcaseSummar
         id: true,
         type: true,
         title: true,
+        description: true,
         area: true,
         rent: true,
         deposit: true,
@@ -312,6 +318,9 @@ export async function getListingDetailForViewer(
       updatedAt: true,
       whatsapp: true,
       telegram: true,
+      instagram: true,
+      linkedin: true,
+      xHandle: true,
       user: {
         select: {
           id: true,
@@ -354,6 +363,9 @@ export async function getListingDetailForViewer(
     updatedAt: row.updatedAt,
     hasWhatsapp: Boolean(row.whatsapp),
     hasTelegram: Boolean(row.telegram),
+    hasInstagram: row.type === "SEEKING" && Boolean(row.instagram),
+    hasLinkedin: row.type === "SEEKING" && Boolean(row.linkedin),
+    hasX: row.type === "SEEKING" && Boolean(row.xHandle),
     user: {
       id: row.user.id,
       name: row.user.name,
@@ -365,6 +377,9 @@ export async function getListingDetailForViewer(
 export interface RevealedListingContact {
   whatsapp: string | null;
   telegram: string | null;
+  instagram: string | null;
+  linkedin: string | null;
+  xHandle: string | null;
   isFilled: boolean;
 }
 
@@ -379,8 +394,12 @@ export async function getListingContactForViewer(
   const row = await prisma.listing.findUnique({
     where: { id: listingId },
     select: {
+      type: true,
       whatsapp: true,
       telegram: true,
+      instagram: true,
+      linkedin: true,
+      xHandle: true,
       status: true,
       user: { select: { banned: true } },
     },
@@ -391,9 +410,13 @@ export async function getListingContactForViewer(
   }
 
   const isFilled = row.status === "FILLED";
+  const showSocials = !isFilled && row.type === "SEEKING";
   return {
     whatsapp: isFilled ? null : row.whatsapp,
     telegram: isFilled ? null : row.telegram,
+    instagram: showSocials ? row.instagram : null,
+    linkedin: showSocials ? row.linkedin : null,
+    xHandle: showSocials ? row.xHandle : null,
     isFilled,
   };
 }
@@ -442,6 +465,9 @@ export async function getListingForEdit(id: string, userId: string) {
       photos: true,
       whatsapp: true,
       telegram: true,
+      instagram: true,
+      linkedin: true,
+      xHandle: true,
       status: true,
     },
   });

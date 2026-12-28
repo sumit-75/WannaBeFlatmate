@@ -8,6 +8,13 @@ import {
 
 const CALENDAR_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const TELEGRAM_USERNAME_REGEX = /^[a-zA-Z0-9_]{5,32}$/;
+const INSTAGRAM_USERNAME_REGEX = /^(?!.*\.\.)[a-zA-Z0-9._]{1,30}$/;
+const X_USERNAME_REGEX = /^[a-zA-Z0-9_]{1,15}$/;
+const LINKEDIN_SLUG_REGEX = /^[a-zA-Z0-9._%-]{3,100}$/;
+
+function stripUrlNoise(raw: string): string {
+  return raw.trim().split(/[?#]/)[0]!.replace(/\/+$/, "").trim();
+}
 
 export function parseCalendarDate(value: string): Date | null {
   if (!CALENDAR_DATE_REGEX.test(value)) {
@@ -100,6 +107,112 @@ export function normalizeTelegram(raw: string): string | null {
   return cleaned;
 }
 
+export function normalizeInstagram(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  let handle = trimmed;
+  if (/^(https?:\/\/|www\.|instagram\.com|m\.instagram\.com|instagr\.am)/i.test(trimmed)) {
+    try {
+      const url = new URL(
+        /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+      );
+      const host = url.hostname.toLowerCase();
+      if (
+        host !== "instagram.com" &&
+        host !== "www.instagram.com" &&
+        host !== "m.instagram.com" &&
+        host !== "instagr.am"
+      ) {
+        return null;
+      }
+      handle = url.pathname.split("/").filter(Boolean)[0] ?? "";
+    } catch {
+      return null;
+    }
+  } else {
+    handle = stripUrlNoise(trimmed);
+  }
+
+  handle = handle.replace(/^@+/, "").trim();
+  if (!handle || handle.endsWith(".") || !INSTAGRAM_USERNAME_REGEX.test(handle)) {
+    return null;
+  }
+
+  return handle;
+}
+
+export function normalizeLinkedin(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  let slug = trimmed;
+  if (/^(https?:\/\/|www\.|linkedin\.com|[a-z]{2}\.linkedin\.com)/i.test(trimmed)) {
+    try {
+      const url = new URL(
+        /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+      );
+      const host = url.hostname.toLowerCase();
+      if (host !== "linkedin.com" && !host.endsWith(".linkedin.com")) {
+        return null;
+      }
+      const segments = url.pathname.split("/").filter(Boolean);
+      if (segments[0]?.toLowerCase() !== "in" || !segments[1]) {
+        return null;
+      }
+      slug = segments[1];
+    } catch {
+      return null;
+    }
+  } else {
+    slug = stripUrlNoise(trimmed)
+      .replace(/^\/?in\//i, "")
+      .replace(/^@+/, "");
+  }
+
+  if (!slug || !LINKEDIN_SLUG_REGEX.test(slug)) {
+    return null;
+  }
+
+  return slug;
+}
+
+export function normalizeXHandle(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  let handle = trimmed;
+  if (/^(https?:\/\/|www\.|x\.com|twitter\.com|mobile\.twitter\.com)/i.test(trimmed)) {
+    try {
+      const url = new URL(
+        /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+      );
+      const host = url.hostname.toLowerCase();
+      if (
+        host !== "x.com" &&
+        host !== "www.x.com" &&
+        host !== "twitter.com" &&
+        host !== "www.twitter.com" &&
+        host !== "mobile.twitter.com"
+      ) {
+        return null;
+      }
+      handle = url.pathname.split("/").filter(Boolean)[0] ?? "";
+    } catch {
+      return null;
+    }
+  } else {
+    handle = stripUrlNoise(trimmed);
+  }
+
+  handle = handle.replace(/^@+/, "").trim();
+  if (!handle || !X_USERNAME_REGEX.test(handle)) {
+    return null;
+  }
+
+  return handle;
+}
+
 export const listingFormSchema = z
   .object({
     type: z.enum(LISTING_TYPES),
@@ -155,6 +268,9 @@ export const listingFormSchema = z
       ),
     whatsapp: z.string().trim(),
     telegram: z.string().trim(),
+    instagram: z.string().trim(),
+    linkedin: z.string().trim(),
+    xHandle: z.string().trim(),
   })
   .superRefine((data, ctx) => {
     const hasWhatsappInput = data.whatsapp.length > 0;
@@ -171,25 +287,50 @@ export const listingFormSchema = z
         path: ["telegram"],
         message: "Provide at least a WhatsApp number or Telegram username",
       });
-      return;
+    } else {
+      if (hasWhatsappInput && normalizeWhatsapp(data.whatsapp) === null) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["whatsapp"],
+          message:
+            "Enter a valid 10-digit Indian mobile or +countrycode number",
+        });
+      }
+
+      if (hasTelegramInput && normalizeTelegram(data.telegram) === null) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["telegram"],
+          message:
+            "Enter a valid Telegram username (5–32 letters, numbers, or _)",
+        });
+      }
     }
 
-    if (hasWhatsappInput && normalizeWhatsapp(data.whatsapp) === null) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["whatsapp"],
-        message:
-          "Enter a valid 10-digit Indian mobile or +countrycode number",
-      });
-    }
+    if (data.type === "SEEKING") {
+      if (data.instagram.length > 0 && normalizeInstagram(data.instagram) === null) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["instagram"],
+          message: "Enter a valid Instagram username or profile URL",
+        });
+      }
 
-    if (hasTelegramInput && normalizeTelegram(data.telegram) === null) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["telegram"],
-        message:
-          "Enter a valid Telegram username (5–32 letters, numbers, or _)",
-      });
+      if (data.linkedin.length > 0 && normalizeLinkedin(data.linkedin) === null) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["linkedin"],
+          message: "Enter a valid LinkedIn /in/ username or profile URL",
+        });
+      }
+
+      if (data.xHandle.length > 0 && normalizeXHandle(data.xHandle) === null) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["xHandle"],
+          message: "Enter a valid X username or profile URL",
+        });
+      }
     }
   });
 
