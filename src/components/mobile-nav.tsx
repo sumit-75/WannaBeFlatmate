@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { signOutAction } from "@/actions/auth";
 import type { CurrentUser } from "@/lib/auth-utils";
-import { APP_NAME } from "@/lib/constants";
+import { BrandLogoMark, BrandWordmark } from "@/components/brand-logo";
 import { BrowseFeedLink } from "@/components/browse-feed-link";
 import { SignInDialog } from "@/components/sign-in-dialog";
 import { Button } from "@/components/ui/button";
@@ -50,10 +50,8 @@ export function MobileNav({
       <SheetContent side="right" className="w-72">
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
-            <span className="inline-flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <Home className="size-4" />
-            </span>
-            {APP_NAME}
+            <BrandLogoMark className="size-7 rounded-md" />
+            <BrandWordmark className="text-sm" />
           </SheetTitle>
           <SheetDescription>
             Bangalore flatmates &amp; rooms

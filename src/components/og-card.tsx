@@ -54,16 +54,34 @@ function BrandMark() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          width: 44,
-          height: 44,
+          width: 48,
+          height: 48,
           borderRadius: 12,
           background: "#0000ff",
-          color: "#ffffff",
-          fontSize: 22,
-          fontWeight: 700,
         }}
       >
-        W
+        <svg viewBox="0 0 64 64" width="48" height="48">
+          <rect width="64" height="64" rx="14" fill="#0000ff" />
+          <g fill="#ffffff">
+            <rect x="11" y="30" width="42" height="20" rx="2" />
+            <rect x="11" y="26" width="9" height="10" />
+            <rect x="11" y="21" width="3" height="5" />
+            <rect x="17" y="21" width="3" height="5" />
+            <rect x="44" y="26" width="9" height="10" />
+            <rect x="44" y="21" width="3" height="5" />
+            <rect x="50" y="21" width="3" height="5" />
+            <rect x="23" y="18" width="18" height="20" />
+            <rect x="23" y="13" width="4" height="5" />
+            <rect x="30" y="13" width="4" height="5" />
+            <rect x="37" y="13" width="4" height="5" />
+          </g>
+          <g fill="#0000ff">
+            <path d="M27 50 L27 41 A5 5 0 0 1 37 41 L37 50 Z" />
+            <rect x="30" y="23" width="4" height="6.5" rx="2" />
+            <rect x="14.2" y="33" width="2.6" height="6" rx="1.3" />
+            <rect x="47.2" y="33" width="2.6" height="6" rx="1.3" />
+          </g>
+        </svg>
       </div>
       <div
         style={{
@@ -74,10 +92,12 @@ function BrandMark() {
         <div
           style={{
             display: "flex",
-            fontSize: 26,
+            fontSize: 24,
             fontWeight: 700,
             color: "#09091a",
-            letterSpacing: "-0.02em",
+            letterSpacing: "0.05em",
+            textTransform: "uppercase",
+            fontStyle: "italic",
           }}
         >
           {APP_NAME}

@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Home } from "lucide-react";
 import {
-  APP_NAME,
   CREATOR_HANDLE,
   CREATOR_URL,
   LISTING_DISCLAIMER,
 } from "@/lib/constants";
 import { AsciiHeroBackground } from "@/components/ascii-hero-background";
+import { BrandLogoMark, BrandWordmark } from "@/components/brand-logo";
 import { BrowseFeedLink } from "@/components/browse-feed-link";
 
 const EXPLORE_LINKS = [
@@ -55,12 +54,8 @@ export function Footer() {
               href="/"
               className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-                <Home className="size-4" aria-hidden="true" />
-              </span>
-              <span className="text-2xl font-normal tracking-tight text-foreground">
-                {APP_NAME}
-              </span>
+              <BrandLogoMark className="size-8" />
+              <BrandWordmark className="text-xl sm:text-2xl" />
             </Link>
 
             <p className="max-w-md text-sm leading-relaxed text-muted-foreground">

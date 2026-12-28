@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Home } from "lucide-react";
-import { APP_NAME } from "@/lib/constants";
+import { BrandLogoMark, BrandWordmark } from "@/components/brand-logo";
 import { BrowseFeedLink } from "@/components/browse-feed-link";
 import { NavbarAuth } from "@/components/navbar-auth";
 import { NavbarShell } from "@/components/navbar-shell";
@@ -17,12 +16,8 @@ export function Navbar() {
             href="/"
             className="group flex min-w-0 items-center gap-2 rounded-lg py-1 transition-opacity hover:opacity-90"
           >
-            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs transition-transform duration-200 group-hover:scale-105">
-              <Home className="size-4" aria-hidden="true" />
-            </span>
-            <span className="truncate font-display text-base font-normal tracking-normal text-foreground [text-shadow:0_1px_10px_rgba(255,255,255,0.9)] sm:text-lg">
-              {APP_NAME}
-            </span>
+            <BrandLogoMark className="size-8 transition-transform duration-200 group-hover:scale-105" />
+            <BrandWordmark className="truncate text-[15px] [text-shadow:0_1px_10px_rgba(255,255,255,0.9)] sm:text-[17px]" />
             <Badge variant="secondary" className="hidden sm:inline-flex">
               Bangalore
             </Badge>
