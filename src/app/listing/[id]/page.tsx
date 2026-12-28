@@ -69,7 +69,11 @@ export async function generateMetadata({
 
   const roomLabel = formatRoomTypeLabel(listing.roomType);
   const typeLabel = formatListingTypeShort(listing.type);
-  const title = `₹${formatInr(listing.rent)}/mo · ${roomLabel} in ${listing.area}`;
+  const amountLabel =
+    listing.type === "SEEKING"
+      ? `₹${formatInr(listing.rent)}/mo budget`
+      : `₹${formatInr(listing.rent)}/mo`;
+  const title = `${amountLabel} · ${roomLabel} in ${listing.area}`;
   const cleanDescription = listing.description.replace(/\s+/g, " ").trim();
   const excerpt =
     cleanDescription.length > 130

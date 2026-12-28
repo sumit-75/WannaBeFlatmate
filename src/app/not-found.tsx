@@ -13,7 +13,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-16">
       <Card className="text-center">
-        <CardHeader className="items-center">
+        <CardHeader className="flex flex-col items-center gap-2 text-center">
           <span className="mb-1 inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <SearchX className="size-6" aria-hidden="true" />
           </span>

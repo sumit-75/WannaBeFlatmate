@@ -24,14 +24,14 @@ const FEATURE_BLOCKS = [
     code: "02 · INSTANT LIVE",
     icon: Zap,
     title: "No approval waiting room",
-    description: `Listings go live immediately on submit, with up to ${MAX_ACTIVE_LISTINGS_PER_USER} active posts and ${MAX_PHOTOS_PER_LISTING} photos each.`,
+    description: `Up to ${MAX_ACTIVE_LISTINGS_PER_USER} active posts live instantly — upload up to ${MAX_PHOTOS_PER_LISTING} room photos when offering, or link socials when seeking.`,
   },
   {
     code: "03 · CONTACT GATE",
     icon: Lock,
     title: "Spam-protected handles",
     description:
-      "Anyone can browse listings freely; WhatsApp and Telegram contacts reveal only after Google login.",
+      "Browse listings freely; WhatsApp, Telegram, and linked Instagram, LinkedIn, or X profiles reveal only after Google login.",
   },
   {
     code: "04 · BUILT TO SHARE",

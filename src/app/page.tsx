@@ -77,7 +77,7 @@ async function FeedSection({
 
           {items.length === 0 ? (
             <Card className="py-6 text-center">
-              <CardHeader className="items-center">
+              <CardHeader className="flex flex-col items-center gap-2 text-center">
                 <span className="mb-1 inline-flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
                   <SearchX className="size-5" />
                 </span>
@@ -86,7 +86,7 @@ async function FeedSection({
                     ? "No listings match those filters"
                     : "No listings yet in Bangalore"}
                 </CardTitle>
-                <CardDescription className="max-w-md">
+                <CardDescription className="max-w-md text-center">
                   {activeFilterCount > 0
                     ? "Try widening your budget range, clearing the locality filter, or checking another room type."
                     : "Be the first to share a room or flatmate search — free, instant, and easy to share on X and WhatsApp."}

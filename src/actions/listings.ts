@@ -180,7 +180,7 @@ export async function createListingAction(
     });
 
     return { ok: true as const, id: created.id };
-  });
+  }, { maxWait: 10000, timeout: 15000 });
 
   if (!result.ok) {
     return { ok: false, error: result.error };
@@ -363,7 +363,7 @@ export async function markListingStatusByOwnerAction(
     });
 
     return { ok: true as const, status: updated.status };
-  });
+  }, { maxWait: 10000, timeout: 15000 });
 
   if (!result.ok) {
     return { ok: false, error: result.error };
@@ -476,7 +476,7 @@ export async function reportListingAction(
         reportCount,
         autoHidden,
       };
-    });
+    }, { maxWait: 10000, timeout: 15000 });
 
     if (!result.ok) {
       return { ok: false, error: result.error };

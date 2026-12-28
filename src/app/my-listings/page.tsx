@@ -184,11 +184,12 @@ async function MyListingsContent({
                     <span className="text-lg font-bold">
                       ₹{formatInr(listing.rent)}
                       <span className="text-xs font-normal text-muted-foreground">
-                        /mo
+                        {listing.type === "SEEKING" ? "/mo budget" : "/mo"}
                       </span>
                     </span>
                     <span className="ml-2 text-xs text-muted-foreground">
-                      · Deposit ₹{formatInr(listing.deposit)}
+                      · {listing.type === "SEEKING" ? "Max deposit" : "Deposit"}{" "}
+                      ₹{formatInr(listing.deposit)}
                     </span>
                   </div>
                   <Button asChild size="xs" variant="ghost">
