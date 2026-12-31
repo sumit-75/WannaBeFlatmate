@@ -41,25 +41,28 @@ export function MobileNav({
         <Button
           variant="outline"
           size="icon"
-          className="md:hidden"
+          className="shrink-0 md:hidden"
           aria-label="Open navigation menu"
         >
           <Menu className="size-4" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-72">
-        <SheetHeader>
-          <SheetTitle className="flex items-center gap-2">
+      <SheetContent
+        side="right"
+        className="w-[min(18rem,calc(100vw-1.5rem))] overflow-y-auto"
+      >
+        <SheetHeader className="pr-12">
+          <SheetTitle className="flex min-w-0 items-center gap-2">
             <BrandLogoMark className="size-7 rounded-md" />
-            <BrandWordmark className="text-sm" />
+            <BrandWordmark className="truncate text-[13px]" />
           </SheetTitle>
           <SheetDescription>
             Bangalore flatmates &amp; rooms
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-col gap-2 px-4">
-          <Button asChild variant="ghost" className="justify-start">
+        <div className="flex flex-col gap-1.5 px-4 text-[13px]">
+          <Button asChild variant="ghost" className="justify-start text-[13px]">
             <BrowseFeedLink
               onBeforeScroll={() => setOpen(false)}
               delayBeforeScrollMs={200}
@@ -71,7 +74,7 @@ export function MobileNav({
           <Button
             asChild
             variant="ghost"
-            className="justify-start"
+            className="justify-start text-[13px]"
             onClick={() => setOpen(false)}
           >
             <Link href="/new">
@@ -85,7 +88,7 @@ export function MobileNav({
               <Button
                 asChild
                 variant="ghost"
-                className="justify-start"
+                className="justify-start text-[13px]"
                 onClick={() => setOpen(false)}
               >
                 <Link href="/my-listings">
@@ -97,7 +100,7 @@ export function MobileNav({
                 <Button
                   asChild
                   variant="ghost"
-                  className="justify-start"
+                  className="justify-start text-[13px]"
                   onClick={() => setOpen(false)}
                 >
                   <Link href="/admin">
@@ -107,7 +110,7 @@ export function MobileNav({
                 </Button>
               ) : null}
               <Separator className="my-2" />
-              <div className="px-2 py-1 text-xs text-muted-foreground">
+              <div className="break-words px-2 py-1 text-xs text-muted-foreground">
                 Signed in as{" "}
                 <span className="font-medium text-foreground">
                   {user.name ?? user.email}

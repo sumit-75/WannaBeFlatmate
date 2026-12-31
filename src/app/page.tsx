@@ -62,31 +62,33 @@ async function FeedSection({
   return (
     <FeedTransitionProvider>
       <div className="flex flex-col gap-6">
-        <FeedFiltersBar key={JSON.stringify(filters)} filters={filters} />
+        <FeedFiltersBar filters={filters} />
 
         <FeedResultsContainer>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+          <div className="flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 sm:text-sm">
             <p>
               {totalCount === 0
                 ? "No active listings found"
                 : `Showing ${items.length} of ${totalCount} active listing${totalCount === 1 ? "" : "s"}`}
               {totalPages > 1 ? ` · Page ${currentPage} of ${totalPages}` : ""}
             </p>
-            <p className="text-xs">{LISTING_DISCLAIMER}</p>
+            <p className="text-[11px] leading-relaxed sm:text-xs">
+              {LISTING_DISCLAIMER}
+            </p>
           </div>
 
           {items.length === 0 ? (
-            <Card className="py-6 text-center">
+            <Card className="py-5 text-center sm:py-6">
               <CardHeader className="flex flex-col items-center gap-2 text-center">
-                <span className="mb-1 inline-flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                  <SearchX className="size-5" />
+                <span className="mb-1 inline-flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground sm:size-11">
+                  <SearchX className="size-4 sm:size-5" />
                 </span>
-                <CardTitle>
+                <CardTitle className="text-[15px] sm:text-base">
                   {activeFilterCount > 0
                     ? "No listings match those filters"
                     : "No listings yet in Bangalore"}
                 </CardTitle>
-                <CardDescription className="max-w-md text-center">
+                <CardDescription className="max-w-md text-center text-xs sm:text-sm">
                   {activeFilterCount > 0
                     ? "Try widening your budget range, clearing the locality filter, or checking another room type."
                     : "Be the first to share a room or flatmate search — free, instant, and easy to share on X and WhatsApp."}
@@ -145,17 +147,22 @@ export default function HomePage(props: PageProps<"/">) {
         className="mx-auto flex w-full max-w-6xl scroll-mt-16 flex-col gap-6 px-4 pt-8 pb-12 sm:pt-10 sm:pb-16"
       >
         <FeedHashScroller />
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-3">
           <div className="flex flex-col gap-1">
-            <h2 className="font-display text-2xl font-normal tracking-tight sm:text-3xl">
+            <h2 className="font-display text-[20px] font-normal tracking-tight sm:text-3xl">
               Browse Bangalore listings
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
               Filter by intent, Bangalore locality, budget range, room type, or
               move-in date.
             </p>
           </div>
-          <Button asChild size="sm" variant="outline">
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="self-start text-xs sm:self-auto sm:text-[0.8rem]"
+          >
             <Link href="/new">
               <PlusCircle className="size-4" aria-hidden="true" />
               <span>Post a listing</span>

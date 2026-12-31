@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth-utils";
+import { FEED_CACHE_TAG } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { isDatabaseConfigured } from "@/lib/env";
 import type { ActionResult } from "@/types";
@@ -63,6 +64,7 @@ export async function restoreListingByAdminAction(
     }),
   ]);
 
+  updateTag(FEED_CACHE_TAG);
   revalidatePath("/");
   revalidatePath(`/listing/${existing.id}`);
   revalidatePath("/my-listings");
@@ -95,6 +97,7 @@ export async function deleteListingByAdminAction(
     where: { id: existing.id },
   });
 
+  updateTag(FEED_CACHE_TAG);
   revalidatePath("/");
   revalidatePath(`/listing/${existing.id}`);
   revalidatePath("/my-listings");
@@ -154,6 +157,7 @@ export async function banUserByAdminAction(
     }),
   ]);
 
+  updateTag(FEED_CACHE_TAG);
   revalidatePath("/");
   revalidatePath("/my-listings");
   revalidatePath("/admin");
@@ -193,6 +197,7 @@ export async function unbanUserByAdminAction(
     },
   });
 
+  updateTag(FEED_CACHE_TAG);
   revalidatePath("/");
   revalidatePath("/admin");
 

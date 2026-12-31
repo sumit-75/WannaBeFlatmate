@@ -99,20 +99,20 @@ export function ListingCard({ listing, index }: ListingCardProps) {
             </div>
           ) : null}
 
-          <div className="flex items-baseline justify-between gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
             <p
               className={cn(
                 "font-bold tracking-tight",
-                isSeeking ? "text-xl" : "text-lg"
+                isSeeking ? "text-lg sm:text-xl" : "text-base sm:text-lg"
               )}
             >
               ₹{formatInr(listing.rent)}
-              <span className="text-xs font-normal text-muted-foreground">
+              <span className="text-[11px] font-normal text-muted-foreground sm:text-xs">
                 {isSeeking ? "/mo budget" : "/mo"}
               </span>
             </p>
             {!isSeeking ? (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-[11px] text-muted-foreground sm:text-xs">
                 {listing.deposit > 0
                   ? `Deposit ${formatCompactInr(listing.deposit)}`
                   : "Zero deposit"}
@@ -120,17 +120,17 @@ export function ListingCard({ listing, index }: ListingCardProps) {
             ) : null}
           </div>
 
-          <h2 className="line-clamp-2 text-base leading-snug font-semibold tracking-tight group-hover:text-primary">
+          <h2 className="line-clamp-2 break-words text-[14px] leading-snug font-semibold tracking-tight group-hover:text-primary sm:text-base">
             {listing.title}
           </h2>
 
           {isSeeking ? (
-            <p className="line-clamp-4 text-sm leading-relaxed text-muted-foreground">
+            <p className="line-clamp-4 break-words text-[12.5px] leading-relaxed text-muted-foreground sm:text-sm">
               {listing.description}
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground sm:gap-x-3 sm:gap-y-1.5 sm:text-xs">
             <span className="inline-flex items-center gap-1 font-medium text-foreground">
               <MapPin className="size-3.5 text-primary" />
               {listing.area}

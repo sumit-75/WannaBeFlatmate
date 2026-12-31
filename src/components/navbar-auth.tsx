@@ -15,7 +15,7 @@ export async function NavbarAuth() {
   const isGoogleConfigured = isGoogleAuthConfigured();
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
         <Link href="/new">
           <PlusCircle className="size-4" />
@@ -27,7 +27,10 @@ export async function NavbarAuth() {
         <UserMenu user={user} />
       ) : (
         <>
-          <SignInDialog isGoogleConfigured={isGoogleConfigured} />
+          <SignInDialog
+            isGoogleConfigured={isGoogleConfigured}
+            triggerClassName="max-[359px]:px-2 max-[359px]:text-xs"
+          />
           <Suspense fallback={null}>
             <LoginQueryDialog isGoogleConfigured={isGoogleConfigured} />
           </Suspense>

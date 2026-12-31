@@ -42,7 +42,18 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
   const router = useRouter();
   const feedTransition = useFeedTransition();
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  const prefetchedUrlsRef = React.useRef<Set<string>>(new Set());
 
+  const [optimisticFilters, setOptimisticFilters] = React.useOptimistic<
+    FeedFilters,
+    Partial<FeedFilters>
+  >(filters, (current, patch) => ({
+    ...current,
+    ...patch,
+  }));
+
+  const filterSignature = buildFeedUrl(filters);
+  const [prevSignature, setPrevSignature] = React.useState(filterSignature);
   const [searchInput, setSearchInput] = React.useState(filters.q);
   const [areaDraft, setAreaDraft] = React.useState(filters.area);
   const [minRentDraft, setMinRentDraft] = React.useState(
@@ -61,15 +72,47 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
     filters.availableBy
   );
 
-  const activeCount = countActiveFilters(filters);
+  // Sync local drafts when server URL filters change without remounting the bar
+  if (prevSignature !== filterSignature) {
+    setPrevSignature(filterSignature);
+    setSearchInput(filters.q);
+    setAreaDraft(filters.area);
+    setMinRentDraft(
+      filters.minRent !== undefined ? String(filters.minRent) : ""
+    );
+    setMaxRentDraft(
+      filters.maxRent !== undefined ? String(filters.maxRent) : ""
+    );
+    setRoomTypeDraft(filters.roomType);
+    setGenderDraft(filters.gender);
+    setAvailableByDraft(filters.availableBy);
+  }
+
+  const activeCount = countActiveFilters(optimisticFilters);
 
   const navigateWith = (overrides: Partial<FeedFilters>) => {
-    const nextUrl = buildFeedUrl(filters, { ...overrides, page: 1 });
+    const patch: Partial<FeedFilters> = { ...overrides, page: 1 };
+    const nextUrl = buildFeedUrl(filters, patch);
+    if (nextUrl === filterSignature) {
+      return;
+    }
     if (feedTransition) {
-      feedTransition.navigateFeed(nextUrl);
+      feedTransition.navigateFeed(nextUrl, () => setOptimisticFilters(patch));
       return;
     }
     router.push(nextUrl, { scroll: false });
+  };
+
+  const prefetchTypeTab = (nextType: ListingType | "ALL") => {
+    if (nextType === filters.type) {
+      return;
+    }
+    const href = buildFeedUrl(filters, { type: nextType, page: 1 });
+    if (prefetchedUrlsRef.current.has(href)) {
+      return;
+    }
+    prefetchedUrlsRef.current.add(href);
+    router.prefetch(href);
   };
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -111,7 +154,9 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
     setSheetOpen(false);
     const resetUrl = buildFeedUrl(DEFAULT_FEED_FILTERS);
     if (feedTransition) {
-      feedTransition.navigateFeed(resetUrl);
+      feedTransition.navigateFeed(resetUrl, () =>
+        setOptimisticFilters(DEFAULT_FEED_FILTERS)
+      );
       return;
     }
     router.push(resetUrl, { scroll: false });
@@ -121,60 +166,55 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
     <search aria-label="Filter Bangalore flatmate listings" className="flex flex-col gap-3">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <Tabs
-          value={filters.type}
+          value={optimisticFilters.type}
           onValueChange={(value) =>
             navigateWith({ type: value as ListingType | "ALL" })
           }
           className="w-full md:w-auto"
         >
           <TabsList className="grid w-full grid-cols-3 md:inline-flex md:w-auto">
-            <TabsTrigger value="ALL" className="whitespace-nowrap">
+            <TabsTrigger
+              value="ALL"
+              className="whitespace-nowrap text-[12.5px] sm:text-sm"
+              onPointerEnter={() => prefetchTypeTab("ALL")}
+              onFocus={() => prefetchTypeTab("ALL")}
+              onTouchStart={() => prefetchTypeTab("ALL")}
+            >
               All
             </TabsTrigger>
-            <TabsTrigger value="OFFERING" className="whitespace-nowrap">
+            <TabsTrigger
+              value="OFFERING"
+              className="whitespace-nowrap text-[12.5px] sm:text-sm"
+              onPointerEnter={() => prefetchTypeTab("OFFERING")}
+              onFocus={() => prefetchTypeTab("OFFERING")}
+              onTouchStart={() => prefetchTypeTab("OFFERING")}
+            >
               Have room
             </TabsTrigger>
-            <TabsTrigger value="SEEKING" className="whitespace-nowrap">
+            <TabsTrigger
+              value="SEEKING"
+              className="whitespace-nowrap text-[12.5px] sm:text-sm"
+              onPointerEnter={() => prefetchTypeTab("SEEKING")}
+              onFocus={() => prefetchTypeTab("SEEKING")}
+              onTouchStart={() => prefetchTypeTab("SEEKING")}
+            >
               Need room
             </TabsTrigger>
           </TabsList>
         </Tabs>
 
-        <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center md:max-w-2xl">
-          <AreaCombobox
-            allowAll
-            allLabel="All areas"
-            value={filters.area}
-            onChange={(nextArea) => {
-              setAreaDraft(nextArea);
-              navigateWith({ area: nextArea });
-            }}
-            className="w-full shrink-0 sm:w-44"
-          />
-
-          <div className="flex flex-1 items-center gap-2">
-            <form
-              onSubmit={handleSearchSubmit}
-              className="flex flex-1 items-center gap-2"
-            >
-              <div className="relative flex-1">
-                <Search
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                  type="search"
-                  value={searchInput}
-                  onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search area or locality..."
-                  aria-label="Search listings by Bangalore area"
-                  className="pl-8"
-                />
-              </div>
-              <Button type="submit" size="default" variant="secondary">
-                Search
-              </Button>
-            </form>
+        <div className="flex flex-1 flex-col gap-2 md:max-w-2xl md:flex-row md:items-center">
+          <div className="flex items-center gap-2 md:shrink-0">
+            <AreaCombobox
+              allowAll
+              allLabel="All areas"
+              value={optimisticFilters.area}
+              onChange={(nextArea) => {
+                setAreaDraft(nextArea);
+                navigateWith({ area: nextArea });
+              }}
+              className="min-w-0 flex-1 text-[12.5px] sm:text-sm md:w-44 md:flex-none"
+            />
 
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
               <SheetTrigger asChild>
@@ -182,7 +222,7 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
                   type="button"
                   variant="outline"
                   size="default"
-                  className="shrink-0 gap-1.5 md:hidden"
+                  className="shrink-0 gap-1.5 text-[12.5px] sm:text-sm md:hidden"
                   aria-label="Open filters"
                 >
                   <SlidersHorizontal className="size-4" aria-hidden="true" />
@@ -194,8 +234,11 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
                   ) : null}
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-80 overflow-y-auto">
-                <SheetHeader>
+              <SheetContent
+                side="right"
+                className="w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto"
+              >
+                <SheetHeader className="pr-12">
                   <SheetTitle>Filter listings</SheetTitle>
                   <SheetDescription>
                     Narrow down Bangalore rooms and flatmates.
@@ -218,103 +261,132 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
                     />
                   </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="mobile-room-type">Room type</Label>
-                  <Select
-                    value={roomTypeDraft}
-                    onValueChange={(v) =>
-                      setRoomTypeDraft(v as RoomType | "ALL")
-                    }
-                  >
-                    <SelectTrigger id="mobile-room-type" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ALL">Any room type</SelectItem>
-                      <SelectItem value="PRIVATE">Private room</SelectItem>
-                      <SelectItem value="SHARED">Shared room</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="mobile-gender">Gender preference</Label>
-                  <Select
-                    value={genderDraft}
-                    onValueChange={(v) =>
-                      setGenderDraft(v as GenderPreference | "ALL")
-                    }
-                  >
-                    <SelectTrigger id="mobile-gender" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="ALL">All preferences</SelectItem>
-                      <SelectItem value="ANY">Any gender</SelectItem>
-                      <SelectItem value="MALE">Male only</SelectItem>
-                      <SelectItem value="FEMALE">Female only</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
                   <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="mobile-min-rent">Min rent (₹)</Label>
-                    <Input
-                      id="mobile-min-rent"
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="5000"
-                      value={minRentDraft}
-                      onChange={(e) =>
-                        setMinRentDraft(e.target.value.replace(/\D/g, ""))
+                    <Label htmlFor="mobile-room-type">Room type</Label>
+                    <Select
+                      value={roomTypeDraft}
+                      onValueChange={(v) =>
+                        setRoomTypeDraft(v as RoomType | "ALL")
                       }
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="mobile-max-rent">Max rent (₹)</Label>
-                    <Input
-                      id="mobile-max-rent"
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="30000"
-                      value={maxRentDraft}
-                      onChange={(e) =>
-                        setMaxRentDraft(e.target.value.replace(/\D/g, ""))
-                      }
-                    />
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="mobile-available-by">Move-in by</Label>
-                  <Input
-                    id="mobile-available-by"
-                    type="date"
-                    value={availableByDraft}
-                    onChange={(e) => setAvailableByDraft(e.target.value)}
-                  />
-                </div>
-
-                <SheetFooter className="px-0 pt-2">
-                  <Button type="submit" className="w-full">
-                    Apply filters
-                  </Button>
-                  {activeCount > 0 ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleResetAll}
-                      className="w-full"
                     >
-                      Clear all
+                      <SelectTrigger id="mobile-room-type" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ALL">Any room type</SelectItem>
+                        <SelectItem value="PRIVATE">Private room</SelectItem>
+                        <SelectItem value="SHARED">Shared room</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="mobile-gender">Gender preference</Label>
+                    <Select
+                      value={genderDraft}
+                      onValueChange={(v) =>
+                        setGenderDraft(v as GenderPreference | "ALL")
+                      }
+                    >
+                      <SelectTrigger id="mobile-gender" className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ALL">All preferences</SelectItem>
+                        <SelectItem value="ANY">Any gender</SelectItem>
+                        <SelectItem value="MALE">Male only</SelectItem>
+                        <SelectItem value="FEMALE">Female only</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                      <Label htmlFor="mobile-min-rent">Min rent (₹)</Label>
+                      <Input
+                        id="mobile-min-rent"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="5000"
+                        value={minRentDraft}
+                        onChange={(e) =>
+                          setMinRentDraft(e.target.value.replace(/\D/g, ""))
+                        }
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                      <Label htmlFor="mobile-max-rent">Max rent (₹)</Label>
+                      <Input
+                        id="mobile-max-rent"
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="30000"
+                        value={maxRentDraft}
+                        onChange={(e) =>
+                          setMaxRentDraft(e.target.value.replace(/\D/g, ""))
+                        }
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="mobile-available-by">Move-in by</Label>
+                    <Input
+                      id="mobile-available-by"
+                      type="date"
+                      value={availableByDraft}
+                      onChange={(e) => setAvailableByDraft(e.target.value)}
+                      className="w-full min-w-0"
+                    />
+                  </div>
+
+                  <SheetFooter className="px-0 pt-2">
+                    <Button type="submit" className="w-full">
+                      Apply filters
                     </Button>
-                  ) : null}
-                </SheetFooter>
-              </form>
-            </SheetContent>
-          </Sheet>
+                    {activeCount > 0 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={handleResetAll}
+                        className="w-full"
+                      >
+                        Clear all
+                      </Button>
+                    ) : null}
+                  </SheetFooter>
+                </form>
+              </SheetContent>
+            </Sheet>
           </div>
+
+          <form
+            onSubmit={handleSearchSubmit}
+            className="flex flex-1 items-center gap-2"
+          >
+            <div className="relative min-w-0 flex-1">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search area or locality..."
+                aria-label="Search listings by Bangalore area"
+                className="pl-8"
+              />
+            </div>
+            <Button
+              type="submit"
+              size="default"
+              variant="secondary"
+              className="shrink-0 text-[12.5px] sm:text-sm"
+            >
+              Search
+            </Button>
+          </form>
         </div>
       </div>
 
@@ -324,7 +396,7 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
             Room type
           </Label>
           <Select
-            value={filters.roomType}
+            value={optimisticFilters.roomType}
             onValueChange={(value) =>
               navigateWith({ roomType: value as RoomType | "ALL" })
             }
@@ -345,7 +417,7 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
             Gender
           </Label>
           <Select
-            value={filters.gender}
+            value={optimisticFilters.gender}
             onValueChange={(value) =>
               navigateWith({ gender: value as GenderPreference | "ALL" })
             }
@@ -432,29 +504,29 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
 
       {activeCount > 0 ? (
         <div className="flex flex-wrap items-center gap-1.5">
-          {filters.q ? (
+          {optimisticFilters.q ? (
             <Button
               type="button"
               variant="secondary"
               size="xs"
               onClick={() => navigateWith({ q: "" })}
             >
-              <span className="sr-only">Remove </span>Search: {filters.q}
+              <span className="sr-only">Remove </span>Search: {optimisticFilters.q}
               <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
-          {filters.area ? (
+          {optimisticFilters.area ? (
             <Button
               type="button"
               variant="secondary"
               size="xs"
               onClick={() => navigateWith({ area: "" })}
             >
-              <span className="sr-only">Remove </span>Area: {filters.area}
+              <span className="sr-only">Remove </span>Area: {optimisticFilters.area}
               <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
-          {filters.type !== "ALL" ? (
+          {optimisticFilters.type !== "ALL" ? (
             <Button
               type="button"
               variant="secondary"
@@ -462,11 +534,11 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
               onClick={() => navigateWith({ type: "ALL" })}
             >
               <span className="sr-only">Remove </span>
-              {filters.type === "OFFERING" ? "Have room/flat" : "Need room"}
+              {optimisticFilters.type === "OFFERING" ? "Have room/flat" : "Need room"}
               <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
-          {filters.roomType !== "ALL" ? (
+          {optimisticFilters.roomType !== "ALL" ? (
             <Button
               type="button"
               variant="secondary"
@@ -474,22 +546,22 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
               onClick={() => navigateWith({ roomType: "ALL" })}
             >
               <span className="sr-only">Remove </span>
-              {filters.roomType === "PRIVATE" ? "Private room" : "Shared room"}
+              {optimisticFilters.roomType === "PRIVATE" ? "Private room" : "Shared room"}
               <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
-          {filters.gender !== "ALL" ? (
+          {optimisticFilters.gender !== "ALL" ? (
             <Button
               type="button"
               variant="secondary"
               size="xs"
               onClick={() => navigateWith({ gender: "ALL" })}
             >
-              <span className="sr-only">Remove </span>Gender: {filters.gender}
+              <span className="sr-only">Remove </span>Gender: {optimisticFilters.gender}
               <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
-          {filters.minRent !== undefined || filters.maxRent !== undefined ? (
+          {optimisticFilters.minRent !== undefined || optimisticFilters.maxRent !== undefined ? (
             <Button
               type="button"
               variant="secondary"
@@ -499,19 +571,19 @@ export function FeedFiltersBar({ filters }: FeedFiltersBarProps) {
               }
             >
               <span className="sr-only">Remove </span>Budget:{" "}
-              {filters.minRent !== undefined ? `₹${filters.minRent}` : "₹0"} –{" "}
-              {filters.maxRent !== undefined ? `₹${filters.maxRent}` : "Any"}
+              {optimisticFilters.minRent !== undefined ? `₹${optimisticFilters.minRent}` : "₹0"} –{" "}
+              {optimisticFilters.maxRent !== undefined ? `₹${optimisticFilters.maxRent}` : "Any"}
               <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}
-          {filters.availableBy ? (
+          {optimisticFilters.availableBy ? (
             <Button
               type="button"
               variant="secondary"
               size="xs"
               onClick={() => navigateWith({ availableBy: "" })}
             >
-              <span className="sr-only">Remove </span>By {filters.availableBy}
+              <span className="sr-only">Remove </span>By {optimisticFilters.availableBy}
               <X className="size-3" aria-hidden="true" />
             </Button>
           ) : null}

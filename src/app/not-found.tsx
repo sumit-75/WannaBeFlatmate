@@ -17,8 +17,8 @@ export default function NotFound() {
           <span className="mb-1 inline-flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <SearchX className="size-6" aria-hidden="true" />
           </span>
-          <CardTitle className="text-xl">Page not found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-lg sm:text-xl">Page not found</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">
             The page you&apos;re looking for doesn&apos;t exist or may have
             moved. Browse active Bangalore flatmate listings instead.
           </CardDescription>

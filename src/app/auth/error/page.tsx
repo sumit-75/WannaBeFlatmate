@@ -52,11 +52,13 @@ async function AuthErrorContent({
   return (
     <Card className="border-destructive/40">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-destructive">
-          <AlertCircle className="size-5" />
+        <CardTitle className="flex items-center gap-2 text-base text-destructive sm:text-lg">
+          <AlertCircle className="size-5 shrink-0" />
           {detail.title}
         </CardTitle>
-        <CardDescription>{detail.message}</CardDescription>
+        <CardDescription className="text-xs sm:text-sm">
+          {detail.message}
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-2">
         <Button asChild size="sm">

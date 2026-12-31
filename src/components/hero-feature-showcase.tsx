@@ -59,34 +59,34 @@ export function HeroFeatureShowcase() {
   return (
     <section
       aria-labelledby="features-heading"
-      className="mt-10 w-full max-w-5xl text-left sm:mt-12"
+      className="mt-8 w-full max-w-5xl text-left sm:mt-12"
     >
       <h2 id="features-heading" className="sr-only">
         Core features of wannabeflatmate
       </h2>
 
-      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-3">
         {FEATURE_BLOCKS.map((item) => {
           const Icon = item.icon;
           return (
             <article
               key={item.code}
-              className="group flex flex-col gap-3 rounded-2xl border border-[#0000ff]/14 bg-card p-5 shadow-xs contain-[layout_style_paint] transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-primary/45"
+              className="group flex flex-col gap-3 rounded-2xl border border-[#0000ff]/14 bg-card p-4 shadow-xs contain-[layout_style_paint] transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-primary/45 sm:p-5"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex size-9 items-center justify-center rounded-xl border border-primary/15 bg-primary/[0.08] text-primary transition-colors group-hover:bg-primary/12">
+                <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/[0.08] text-primary transition-colors group-hover:bg-primary/12">
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
-                <span className="text-[11px] font-medium tracking-[0.12em] text-primary/85 uppercase">
+                <span className="text-right text-[9.5px] font-medium tracking-[0.12em] text-primary/85 uppercase sm:text-[11px]">
                   {item.code}
                 </span>
               </div>
 
               <div className="space-y-1">
-                <h3 className="text-[15px] font-semibold tracking-tight text-foreground">
+                <h3 className="text-[13.5px] font-semibold tracking-tight text-foreground sm:text-[15px]">
                   {item.title}
                 </h3>
-                <p className="text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+                <p className="text-[11.5px] leading-relaxed text-muted-foreground sm:text-[13px]">
                   {item.description}
                 </p>
               </div>

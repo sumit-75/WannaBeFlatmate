@@ -32,11 +32,11 @@ export default function RootError({
     <div className="mx-auto w-full max-w-lg px-4 py-16">
       <Card className="border-destructive/40">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-destructive">
+          <CardTitle className="flex items-center gap-2 text-base text-destructive sm:text-lg">
             <AlertTriangle className="size-5 shrink-0" aria-hidden="true" />
             <span>Something went wrong</span>
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs sm:text-sm">
             We hit an unexpected issue loading this page. Try refreshing or head
             back to the Bangalore feed.
           </CardDescription>

@@ -151,7 +151,8 @@ async function ListingDetailContent({
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link href="/">
             <ArrowLeft className="size-4" />
-            <span>Back to Bangalore feed</span>
+            <span className="sm:hidden">Back</span>
+            <span className="hidden sm:inline">Back to Bangalore feed</span>
           </Link>
         </Button>
 
@@ -219,8 +220,8 @@ async function ListingDetailContent({
         </div>
       ) : null}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
-        <div className="flex flex-col gap-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-6">
           <ListingGallery
             photos={listing.photos}
             title={listing.title}
@@ -252,13 +253,13 @@ async function ListingDetailContent({
               ) : null}
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="break-words text-xl font-bold tracking-tight sm:text-3xl">
               {listing.title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground sm:text-sm">
               <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                <MapPin className="size-4 text-primary" />
+                <MapPin className="size-3.5 text-primary sm:size-4" />
                 {listing.area}, Bangalore
               </span>
               <span>Posted {formatPostedDate(listing.createdAt)}</span>
@@ -267,41 +268,43 @@ async function ListingDetailContent({
 
           <Card>
             <CardContent className="grid grid-cols-2 gap-4 py-4 sm:grid-cols-4">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xs text-muted-foreground">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-[11px] text-muted-foreground sm:text-xs">
                   {listing.type === "SEEKING"
                     ? "Monthly Budget"
                     : "Monthly Rent"}
                 </span>
-                <span className="text-lg font-bold">
+                <span className="break-words text-base font-bold sm:text-lg">
                   ₹{formatInr(listing.rent)}
                 </span>
               </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xs text-muted-foreground">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-[11px] text-muted-foreground sm:text-xs">
                   {listing.type === "SEEKING" ? "Max Deposit" : "Deposit"}
                 </span>
-                <span className="text-lg font-bold">
+                <span className="break-words text-base font-bold sm:text-lg">
                   {listing.deposit > 0
                     ? `₹${formatInr(listing.deposit)}`
                     : "None"}
                 </span>
               </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xs text-muted-foreground">Room Type</span>
-                <span className="inline-flex items-center gap-1 text-sm font-medium">
-                  <BedDouble className="size-4 text-primary" />
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-[11px] text-muted-foreground sm:text-xs">
+                  Room Type
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium sm:text-sm">
+                  <BedDouble className="size-3.5 shrink-0 text-primary sm:size-4" />
                   {listing.roomType === "PRIVATE" ? "Private" : "Shared"}
                 </span>
               </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xs text-muted-foreground">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <span className="text-[11px] text-muted-foreground sm:text-xs">
                   {listing.type === "SEEKING"
                     ? "Move-in From"
                     : "Available From"}
                 </span>
-                <span className="inline-flex items-center gap-1 text-sm font-medium">
-                  <Calendar className="size-4 text-primary" />
+                <span className="inline-flex items-center gap-1 text-xs font-medium sm:text-sm">
+                  <Calendar className="size-3.5 shrink-0 text-primary sm:size-4" />
                   {formatCalendarDateDisplay(listing.availableFrom)}
                 </span>
               </div>
@@ -310,12 +313,12 @@ async function ListingDetailContent({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">
+              <CardTitle className="text-[15px] sm:text-base">
                 About this place / flatmate
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
-              <p className="text-sm leading-relaxed whitespace-pre-line text-foreground/90">
+              <p className="break-words text-[13px] leading-relaxed whitespace-pre-line text-foreground/90 sm:text-sm">
                 {listing.description}
               </p>
 
@@ -336,7 +339,7 @@ async function ListingDetailContent({
 
           <div
             role="note"
-            className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-foreground"
+            className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-foreground sm:p-3.5 sm:text-sm"
           >
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <span>{LISTING_DISCLAIMER}</span>

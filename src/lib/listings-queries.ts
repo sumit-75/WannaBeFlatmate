@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
-import { LISTINGS_PER_PAGE } from "@/lib/constants";
+import { FEED_CACHE_TAG, LISTINGS_PER_PAGE } from "@/lib/constants";
 import { prisma } from "@/lib/db";
 import { isDatabaseConfigured } from "@/lib/env";
 import type { FeedFilters } from "@/lib/validations/feed";
@@ -107,7 +108,7 @@ export async function getUserListings(userId: string) {
   });
 }
 
-export async function getPublicFeedListings(
+async function queryPublicFeedListings(
   filters: FeedFilters
 ): Promise<FeedListingsResult> {
   if (!isDatabaseConfigured()) {
@@ -167,39 +168,54 @@ export async function getPublicFeedListings(
   }
 
   const where: Prisma.ListingWhereInput = { AND: andConditions };
-
-  const totalCount = await prisma.listing.count({ where });
-  const totalPages = Math.max(1, Math.ceil(totalCount / LISTINGS_PER_PAGE));
-  const currentPage = Math.min(Math.max(1, filters.page), totalPages);
-  const skip = (currentPage - 1) * LISTINGS_PER_PAGE;
-
-  const items = await prisma.listing.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    skip,
-    take: LISTINGS_PER_PAGE,
-    select: {
-      id: true,
-      type: true,
-      title: true,
-      description: true,
-      area: true,
-      rent: true,
-      deposit: true,
-      roomType: true,
-      availableFrom: true,
-      genderPreference: true,
-      tags: true,
-      photos: true,
-      createdAt: true,
-      user: {
-        select: {
-          name: true,
-          image: true,
-        },
+  const requestedPage = Math.max(1, filters.page);
+  const selectFields = {
+    id: true,
+    type: true,
+    title: true,
+    description: true,
+    area: true,
+    rent: true,
+    deposit: true,
+    roomType: true,
+    availableFrom: true,
+    genderPreference: true,
+    tags: true,
+    photos: true,
+    createdAt: true,
+    user: {
+      select: {
+        name: true,
+        image: true,
       },
     },
-  });
+  } satisfies Prisma.ListingSelect;
+
+  const [totalCount, firstPassItems] = await Promise.all([
+    prisma.listing.count({ where }),
+    prisma.listing.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (requestedPage - 1) * LISTINGS_PER_PAGE,
+      take: LISTINGS_PER_PAGE,
+      select: selectFields,
+    }),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / LISTINGS_PER_PAGE));
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  // Only perform a second fetch if the caller requested a page past the end
+  const items =
+    totalCount > 0 && requestedPage > totalPages
+      ? await prisma.listing.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          skip: (currentPage - 1) * LISTINGS_PER_PAGE,
+          take: LISTINGS_PER_PAGE,
+          select: selectFields,
+        })
+      : firstPassItems;
 
   return {
     items,
@@ -207,6 +223,26 @@ export async function getPublicFeedListings(
     totalPages,
     currentPage,
   };
+}
+
+export async function getPublicFeedListings(
+  filters: FeedFilters
+): Promise<FeedListingsResult> {
+  "use cache";
+  cacheTag(FEED_CACHE_TAG);
+  cacheLife("minutes");
+
+  return queryPublicFeedListings({
+    q: filters.q,
+    type: filters.type,
+    area: filters.area,
+    minRent: filters.minRent,
+    maxRent: filters.maxRent,
+    roomType: filters.roomType,
+    gender: filters.gender,
+    availableBy: filters.availableBy,
+    page: filters.page,
+  });
 }
 
 export const getHeroShowcaseSummary = cache(async function getHeroShowcaseSummary() {

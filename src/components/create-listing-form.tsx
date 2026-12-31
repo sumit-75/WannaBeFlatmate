@@ -196,7 +196,7 @@ export function ListingForm({
       >
         <div
           role="note"
-          className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-foreground"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-foreground sm:p-3.5 sm:text-sm"
         >
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <span>{LISTING_DISCLAIMER}</span>
@@ -438,7 +438,7 @@ export function ListingForm({
               timezones.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-5 sm:grid-cols-2">
+          <CardContent className="grid min-w-0 gap-5 sm:grid-cols-2">
             <FormField
               control={form.control}
               name="rent"
@@ -574,7 +574,7 @@ export function ListingForm({
                     <Input
                       type="date"
                       disabled={disabled || isSubmitting}
-                      className="sm:max-w-xs"
+                      className="w-full min-w-0 sm:max-w-xs"
                       {...field}
                     />
                   </FormControl>
@@ -649,7 +649,7 @@ export function ListingForm({
                 signed-in users.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-5 sm:grid-cols-3">
+            <CardContent className="grid min-w-0 gap-5 sm:grid-cols-3">
               <FormField
                 control={form.control}
                 name="instagram"
@@ -771,7 +771,7 @@ export function ListingForm({
               reveal these on the listing page.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-5 sm:grid-cols-2">
+          <CardContent className="grid min-w-0 gap-5 sm:grid-cols-2">
             <FormField
               control={form.control}
               name="whatsapp"

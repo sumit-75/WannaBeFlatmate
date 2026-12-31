@@ -87,7 +87,7 @@ function ModerationListingCard({
           </Button>
         </div>
 
-        <CardTitle className="text-base">
+        <CardTitle className="break-words text-base">
           <Link
             href={`/listing/${listing.id}`}
             className="hover:text-primary hover:underline"
@@ -148,10 +148,10 @@ function ModerationListingCard({
                   key={rep.id}
                   className="flex flex-col gap-0.5 border-b pb-1.5 last:border-b-0 last:pb-0"
                 >
-                  <span className="font-medium text-foreground">
+                  <span className="break-words font-medium text-foreground">
                     {rep.reason}
                   </span>
-                  <span className="text-muted-foreground">
+                  <span className="break-all text-muted-foreground">
                     By {rep.reporter.name ?? rep.reporter.email} ·{" "}
                     {formatPostedDate(rep.createdAt)}
                   </span>
@@ -225,12 +225,14 @@ async function AdminContent() {
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <Badge>Admin</Badge>
-          <Badge variant="outline">{access.user.email}</Badge>
+          <Badge variant="outline" className="max-w-full truncate">
+            {access.user.email}
+          </Badge>
         </div>
-        <h1 className="font-display text-3xl font-normal tracking-tight sm:text-4xl">
+        <h1 className="font-display text-2xl font-normal tracking-tight sm:text-4xl">
           Moderation queue
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
           Review reported or auto-hidden listings and restore, delete, or ban
           abusive accounts.
         </p>
@@ -239,8 +241,10 @@ async function AdminContent() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Card size="sm">
           <CardHeader>
-            <CardDescription className="text-xs">Hidden</CardDescription>
-            <CardTitle className="flex items-center gap-1.5 text-xl">
+            <CardDescription className="text-[11px] sm:text-xs">
+              Hidden
+            </CardDescription>
+            <CardTitle className="flex items-center gap-1.5 text-lg sm:text-xl">
               <EyeOff className="size-4 text-destructive" />
               {hiddenListings.length}
             </CardTitle>
@@ -248,10 +252,10 @@ async function AdminContent() {
         </Card>
         <Card size="sm">
           <CardHeader>
-            <CardDescription className="text-xs">
+            <CardDescription className="text-[11px] sm:text-xs">
               Reported (Active)
             </CardDescription>
-            <CardTitle className="flex items-center gap-1.5 text-xl">
+            <CardTitle className="flex items-center gap-1.5 text-lg sm:text-xl">
               <Flag className="size-4 text-primary" />
               {reportedActiveListings.length}
             </CardTitle>
@@ -259,14 +263,20 @@ async function AdminContent() {
         </Card>
         <Card size="sm">
           <CardHeader>
-            <CardDescription className="text-xs">Open Reports</CardDescription>
-            <CardTitle className="text-xl">{totalOpenReports}</CardTitle>
+            <CardDescription className="text-[11px] sm:text-xs">
+              Open Reports
+            </CardDescription>
+            <CardTitle className="text-lg sm:text-xl">
+              {totalOpenReports}
+            </CardTitle>
           </CardHeader>
         </Card>
         <Card size="sm">
           <CardHeader>
-            <CardDescription className="text-xs">Banned Users</CardDescription>
-            <CardTitle className="flex items-center gap-1.5 text-xl">
+            <CardDescription className="text-[11px] sm:text-xs">
+              Banned Users
+            </CardDescription>
+            <CardTitle className="flex items-center gap-1.5 text-lg sm:text-xl">
               <Ban className="size-4 text-destructive" />
               {bannedUsers.length}
             </CardTitle>
@@ -275,17 +285,29 @@ async function AdminContent() {
       </div>
 
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="flex w-full flex-wrap justify-start">
-          <TabsTrigger value="all">
+        <TabsList className="grid w-full grid-cols-2 gap-1 p-1 group-data-horizontal/tabs:h-auto sm:inline-flex sm:w-fit sm:p-[3px] sm:group-data-horizontal/tabs:h-8">
+          <TabsTrigger
+            value="all"
+            className="h-auto py-1.5 text-xs sm:h-[calc(100%-1px)] sm:py-0.5 sm:text-sm"
+          >
             All flagged ({flaggedListings.length})
           </TabsTrigger>
-          <TabsTrigger value="hidden">
+          <TabsTrigger
+            value="hidden"
+            className="h-auto py-1.5 text-xs sm:h-[calc(100%-1px)] sm:py-0.5 sm:text-sm"
+          >
             Hidden ({hiddenListings.length})
           </TabsTrigger>
-          <TabsTrigger value="reported">
+          <TabsTrigger
+            value="reported"
+            className="h-auto py-1.5 text-xs sm:h-[calc(100%-1px)] sm:py-0.5 sm:text-sm"
+          >
             Reported ({reportedActiveListings.length})
           </TabsTrigger>
-          <TabsTrigger value="banned">
+          <TabsTrigger
+            value="banned"
+            className="h-auto py-1.5 text-xs sm:h-[calc(100%-1px)] sm:py-0.5 sm:text-sm"
+          >
             Banned users ({bannedUsers.length})
           </TabsTrigger>
         </TabsList>
@@ -369,7 +391,7 @@ async function AdminContent() {
             <div className="grid gap-3 sm:grid-cols-2">
               {bannedUsers.map((bannedUser) => (
                 <Card key={bannedUser.id} size="sm">
-                  <CardContent className="flex items-center justify-between gap-3 py-3">
+                  <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <Avatar size="sm">
                         <AvatarImage

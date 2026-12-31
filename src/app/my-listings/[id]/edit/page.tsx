@@ -36,7 +36,8 @@ async function EditListingContent({
         <Button asChild variant="ghost" size="sm" className="-ml-2">
           <Link href="/my-listings">
             <ArrowLeft className="size-4" />
-            <span>Back to My Listings</span>
+            <span className="sm:hidden">Back</span>
+            <span className="hidden sm:inline">Back to My Listings</span>
           </Link>
         </Button>
 
@@ -49,10 +50,10 @@ async function EditListingContent({
       </div>
 
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-3xl font-normal tracking-tight sm:text-4xl">
+        <h1 className="font-display text-2xl font-normal tracking-tight sm:text-4xl">
           Edit listing
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground sm:text-sm">
           Update details, rent, photos, or contact info for your listing.
         </p>
       </div>

@@ -6,7 +6,13 @@ export function FeedFiltersSkeleton() {
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <Skeleton className="h-8 w-full rounded-lg md:w-72" />
-        <Skeleton className="h-8 w-full rounded-lg md:w-80" />
+        <div className="flex flex-1 flex-col gap-2 md:max-w-2xl md:flex-row md:items-center">
+          <div className="flex items-center gap-2 md:shrink-0">
+            <Skeleton className="h-8 flex-1 rounded-lg md:w-44 md:flex-none" />
+            <Skeleton className="h-8 w-20 rounded-lg md:hidden" />
+          </div>
+          <Skeleton className="h-8 w-full rounded-lg" />
+        </div>
       </div>
       <Skeleton className="hidden h-16 w-full rounded-xl md:block" />
     </div>
@@ -61,9 +67,9 @@ export function HomePageSkeleton() {
           <Skeleton className="mt-4 h-4 w-full max-w-lg" />
           <Skeleton className="mt-2 h-4 w-2/3 max-w-md" />
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Skeleton className="h-10 w-48 rounded-full" />
-            <Skeleton className="h-10 w-44 rounded-full" />
+          <div className="mt-6 flex w-full max-w-xs flex-col items-stretch justify-center gap-2.5 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+            <Skeleton className="h-10 w-full rounded-full sm:w-48" />
+            <Skeleton className="h-10 w-full rounded-full sm:w-44" />
           </div>
 
           <div className="mt-10 grid w-full max-w-5xl gap-3.5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -194,7 +200,7 @@ export function AdminQueueSkeleton() {
           <Skeleton key={idx} className="h-20 rounded-xl" />
         ))}
       </div>
-      <Skeleton className="h-10 w-full max-w-md rounded-lg" />
+      <Skeleton className="h-16 w-full rounded-lg sm:h-8 sm:max-w-md" />
       <Skeleton className="h-64 w-full rounded-xl" />
     </div>
   );

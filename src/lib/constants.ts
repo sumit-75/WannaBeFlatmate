@@ -12,6 +12,7 @@ export const MAX_ACTIVE_LISTINGS_PER_USER = 3;
 export const MAX_NEW_LISTINGS_PER_DAY = 5;
 export const AUTO_HIDE_REPORT_THRESHOLD = 3;
 export const LISTINGS_PER_PAGE = 12;
+export const FEED_CACHE_TAG = "feed-listings";
 
 export const BANGALORE_AREAS = [
   "Koramangala",

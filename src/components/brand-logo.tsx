@@ -37,7 +37,7 @@ export function BrandWordmark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-block font-display font-normal uppercase tracking-[0.04em] -skew-x-[8deg] text-foreground",
+        "inline-block pr-0.5 font-display font-normal uppercase tracking-[0.04em] -skew-x-[8deg] text-foreground",
         className
       )}
     >

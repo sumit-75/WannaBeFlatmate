@@ -51,10 +51,15 @@ export function FeedPagination({
 
   return (
     <Pagination className="pt-2">
-      <PaginationContent>
+      <PaginationContent className="flex-wrap justify-center gap-0.5 sm:gap-1">
         <PaginationItem>
           {currentPage > 1 ? (
-            <Button asChild variant="ghost" size="default" className="pl-1.5!">
+            <Button
+              asChild
+              variant="ghost"
+              size="default"
+              className="size-7 px-0 sm:h-8 sm:w-auto sm:px-2.5 sm:pl-1.5!"
+            >
               <FeedTransitionLink
                 href={buildFeedUrl(filters, { page: currentPage - 1 })}
                 aria-label="Go to previous page"
@@ -69,7 +74,7 @@ export function FeedPagination({
               variant="ghost"
               size="default"
               disabled
-              className="pl-1.5! opacity-40"
+              className="size-7 px-0 opacity-40 sm:h-8 sm:w-auto sm:px-2.5 sm:pl-1.5!"
               aria-label="Go to previous page"
             >
               <ChevronLeftIcon data-icon="inline-start" aria-hidden="true" />
@@ -81,7 +86,7 @@ export function FeedPagination({
         {pageItems.map((item, idx) =>
           item === "ellipsis" ? (
             <PaginationItem key={`ellipsis-${idx}`}>
-              <PaginationEllipsis />
+              <PaginationEllipsis className="size-6 sm:size-8" />
             </PaginationItem>
           ) : (
             <PaginationItem key={item}>
@@ -89,6 +94,7 @@ export function FeedPagination({
                 asChild
                 variant={item === currentPage ? "outline" : "ghost"}
                 size="icon"
+                className="size-7 text-xs sm:size-8 sm:text-sm"
               >
                 <FeedTransitionLink
                   href={buildFeedUrl(filters, { page: item })}
@@ -103,7 +109,12 @@ export function FeedPagination({
 
         <PaginationItem>
           {currentPage < totalPages ? (
-            <Button asChild variant="ghost" size="default" className="pr-1.5!">
+            <Button
+              asChild
+              variant="ghost"
+              size="default"
+              className="size-7 px-0 sm:h-8 sm:w-auto sm:px-2.5 sm:pr-1.5!"
+            >
               <FeedTransitionLink
                 href={buildFeedUrl(filters, { page: currentPage + 1 })}
                 aria-label="Go to next page"
@@ -118,7 +129,7 @@ export function FeedPagination({
               variant="ghost"
               size="default"
               disabled
-              className="pr-1.5! opacity-40"
+              className="size-7 px-0 opacity-40 sm:h-8 sm:w-auto sm:px-2.5 sm:pr-1.5!"
               aria-label="Go to next page"
             >
               <span className="hidden sm:block">Next</span>

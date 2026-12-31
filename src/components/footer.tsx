@@ -43,22 +43,22 @@ export function Footer() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 75% 75% at 50% 42% in oklab, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.5) 62%, rgba(255, 255, 255, 0) 100%)",
+            "radial-gradient(ellipse 96% 84% at 50% 48% in oklab, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.8) 58%, rgba(255, 255, 255, 0.12) 100%)",
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-12 pb-10 sm:pt-14 sm:pb-12">
-        <div className="grid gap-10 md:grid-cols-12">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-10 pb-8 sm:pt-14 sm:pb-12">
+        <div className="grid gap-8 md:grid-cols-12 md:gap-10">
           <div className="space-y-4 md:col-span-6">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex max-w-full items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2.5"
             >
-              <BrandLogoMark className="size-8" />
-              <BrandWordmark className="text-xl sm:text-2xl" />
+              <BrandLogoMark className="size-7 sm:size-8" />
+              <BrandWordmark className="truncate text-[15px] sm:text-2xl" />
             </Link>
 
-            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+            <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
               Free room and flatmate listings across Bangalore — built for
               techies and freshers moving without brokerage.
             </p>
@@ -68,12 +68,12 @@ export function Footer() {
                 href={CREATOR_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-8 items-center gap-2 rounded-full border border-[#0000ff]/18 bg-card/95 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-8 items-center gap-2 rounded-full border border-[#0000ff]/18 bg-card/95 px-3 py-1 text-[11.5px] font-medium text-foreground shadow-xs transition-colors hover:border-primary/45 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3.5 sm:py-1.5 sm:text-xs"
               >
-                <XMarkIcon className="size-3.5 text-primary" />
+                <XMarkIcon className="size-3 text-primary sm:size-3.5" />
                 <span>Built by {CREATOR_HANDLE}</span>
               </a>
-              <span className="text-xs tracking-[0.12em] text-primary/80 uppercase">
+              <span className="text-[10.5px] tracking-[0.12em] text-primary/80 uppercase sm:text-xs">
                 BLR · 100% Free
               </span>
             </div>
@@ -81,13 +81,13 @@ export function Footer() {
 
           <nav
             aria-label="Footer navigation"
-            className="grid grid-cols-2 gap-8 md:col-span-6"
+            className="grid grid-cols-2 gap-6 rounded-xl bg-background/60 p-3 -mx-3 sm:mx-0 sm:bg-transparent sm:p-0 md:col-span-6 md:gap-8"
           >
-            <div className="space-y-3">
-              <p className="text-xs font-medium tracking-[0.14em] text-primary uppercase">
+            <div className="space-y-2.5 sm:space-y-3">
+              <p className="text-[10.5px] font-medium tracking-[0.14em] text-primary uppercase sm:text-xs">
                 Explore
               </p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
+              <ul className="space-y-1.5 text-[12.5px] text-muted-foreground sm:space-y-2 sm:text-sm">
                 {EXPLORE_LINKS.map((link) => (
                   <li key={link.href}>
                     {link.href === "/#feed" ? (
@@ -107,11 +107,11 @@ export function Footer() {
               </ul>
             </div>
 
-            <div className="space-y-3">
-              <p className="text-xs font-medium tracking-[0.14em] text-primary uppercase">
+            <div className="space-y-2.5 sm:space-y-3">
+              <p className="text-[10.5px] font-medium tracking-[0.14em] text-primary uppercase sm:text-xs">
                 Account &amp; X
               </p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
+              <ul className="space-y-1.5 text-[12.5px] text-muted-foreground sm:space-y-2 sm:text-sm">
                 {ACCOUNT_LINKS.map((link) => (
                   <li key={link.href}>
                     <Link
@@ -138,8 +138,8 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-[#0000ff]/14 pt-5 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
-          <p>{LISTING_DISCLAIMER}</p>
+        <div className="-mx-3 mt-8 flex flex-col items-center justify-between gap-2 rounded-xl border-t border-[#0000ff]/14 bg-background/70 px-3 pt-4 pb-2 text-center text-[11px] text-muted-foreground sm:mx-0 sm:mt-10 sm:flex-row sm:rounded-none sm:bg-transparent sm:px-0 sm:pt-5 sm:pb-0 sm:text-left sm:text-xs">
+          <p className="max-w-prose">{LISTING_DISCLAIMER}</p>
           <a
             href={CREATOR_URL}
             target="_blank"

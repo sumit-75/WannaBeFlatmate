@@ -57,9 +57,9 @@ async function MyListingsContent({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
         <div className="flex flex-col gap-1.5">
-          <h1 className="font-display text-3xl font-normal tracking-tight sm:text-4xl">
+          <h1 className="font-display text-2xl font-normal tracking-tight sm:text-4xl">
             My listings
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -73,7 +73,7 @@ async function MyListingsContent({
           </div>
         </div>
 
-        <Button asChild size="sm">
+        <Button asChild size="sm" className="self-start sm:self-auto">
           <Link href="/new">
             <PlusCircle className="size-4" />
             Post a listing
@@ -158,7 +158,7 @@ async function MyListingsContent({
                     {listing.status}
                   </Badge>
                 </div>
-                <CardTitle className="line-clamp-1">
+                <CardTitle className="line-clamp-1 break-words">
                   <Link
                     href={`/listing/${listing.id}`}
                     className="hover:text-primary hover:underline"
@@ -179,20 +179,20 @@ async function MyListingsContent({
               </CardHeader>
 
               <CardContent className="flex flex-1 flex-col gap-3">
-                <div className="flex items-baseline justify-between gap-2">
-                  <div>
-                    <span className="text-lg font-bold">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <span className="text-base font-bold sm:text-lg">
                       ₹{formatInr(listing.rent)}
-                      <span className="text-xs font-normal text-muted-foreground">
+                      <span className="text-[11px] font-normal text-muted-foreground sm:text-xs">
                         {listing.type === "SEEKING" ? "/mo budget" : "/mo"}
                       </span>
                     </span>
-                    <span className="ml-2 text-xs text-muted-foreground">
+                    <span className="text-[11px] text-muted-foreground sm:text-xs">
                       · {listing.type === "SEEKING" ? "Max deposit" : "Deposit"}{" "}
                       ₹{formatInr(listing.deposit)}
                     </span>
                   </div>
-                  <Button asChild size="xs" variant="ghost">
+                  <Button asChild size="xs" variant="ghost" className="shrink-0">
                     <Link href={`/listing/${listing.id}`}>
                       <span>View</span>
                       <ExternalLink className="size-3" />

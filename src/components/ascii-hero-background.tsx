@@ -971,7 +971,7 @@ export function AsciiHeroBackground({
 
       <div
         ref={spotlightRef}
-        className="pointer-events-none absolute top-0 left-0 size-[360px] transform-gpu rounded-full opacity-0 transition-opacity duration-200"
+        className="pointer-events-none absolute top-0 left-0 size-[min(360px,100%)] transform-gpu rounded-full opacity-0 transition-opacity duration-200"
         style={{
           background:
             "radial-gradient(circle, rgba(0, 0, 255, 0.12) 0%, rgba(0, 0, 255, 0.04) 42%, rgba(255, 255, 255, 0) 72%)",

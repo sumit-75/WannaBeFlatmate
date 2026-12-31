@@ -1,12 +1,13 @@
 "use server";
 
 import crypto from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { getCurrentUser } from "@/lib/auth-utils";
 import {
   AUTO_HIDE_REPORT_THRESHOLD,
+  FEED_CACHE_TAG,
   MAX_ACTIVE_LISTINGS_PER_USER,
   MAX_NEW_LISTINGS_PER_DAY,
 } from "@/lib/constants";
@@ -186,6 +187,7 @@ export async function createListingAction(
     return { ok: false, error: result.error };
   }
 
+  updateTag(FEED_CACHE_TAG);
   revalidatePath("/");
   revalidatePath("/my-listings");
 
@@ -243,6 +245,7 @@ export async function editListingAction(
     data: normalized.fields,
   });
 
+  updateTag(FEED_CACHE_TAG);
   revalidatePath("/");
   revalidatePath(`/listing/${existing.id}`);
   revalidatePath("/my-listings");
@@ -284,6 +287,7 @@ export async function deleteListingAction(
     where: { id: existing.id },
   });
 
+  updateTag(FEED_CACHE_TAG);
   revalidatePath("/");
   revalidatePath(`/listing/${existing.id}`);
   revalidatePath("/my-listings");
@@ -369,6 +373,7 @@ export async function markListingStatusByOwnerAction(
     return { ok: false, error: result.error };
   }
 
+  updateTag(FEED_CACHE_TAG);
   revalidatePath("/");
   revalidatePath(`/listing/${parsed.data.listingId}`);
   revalidatePath("/my-listings");
@@ -482,6 +487,9 @@ export async function reportListingAction(
       return { ok: false, error: result.error };
     }
 
+    if (result.autoHidden) {
+      updateTag(FEED_CACHE_TAG);
+    }
     revalidatePath("/");
     revalidatePath(`/listing/${listingId}`);
     revalidatePath("/my-listings");

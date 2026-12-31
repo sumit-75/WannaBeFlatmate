@@ -47,10 +47,10 @@ async function NewListingContent() {
             Posted today: {dailyCount}/{MAX_NEW_LISTINGS_PER_DAY}
           </Badge>
         </div>
-        <h1 className="font-display text-3xl font-normal tracking-tight sm:text-4xl">
+        <h1 className="font-display text-2xl font-normal tracking-tight sm:text-4xl">
           Post a listing
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
           Free for Bangalore flat hunters. Goes live instantly and easy to share
           on X and WhatsApp.
         </p>

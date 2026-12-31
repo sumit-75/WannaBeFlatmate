@@ -176,12 +176,12 @@ export function ContactRevealCard({
           <div className="flex flex-col gap-2.5">
             {revealedContact.whatsapp ? (
               <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 p-2.5">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="text-xs font-medium text-muted-foreground">
                     WhatsApp
                   </span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-xs font-medium">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="break-all font-mono text-xs font-medium">
                       {revealedContact.whatsapp}
                     </span>
                     <CopyInlineButton
@@ -210,12 +210,12 @@ export function ContactRevealCard({
 
             {revealedContact.telegram ? (
               <div className="flex flex-col gap-1.5 rounded-lg border bg-muted/30 p-2.5">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="text-xs font-medium text-muted-foreground">
                     Telegram
                   </span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-xs font-medium">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="break-all font-mono text-xs font-medium">
                       @{revealedContact.telegram}
                     </span>
                     <CopyInlineButton

@@ -3,15 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  FEED_NAVIGATE_EVENT,
-} from "@/components/browse-feed-link";
-import { FeedGridSkeleton } from "@/components/feed-skeletons";
-import { Skeleton } from "@/components/ui/skeleton";
+import { FEED_NAVIGATE_EVENT } from "@/components/browse-feed-link";
+import { cn } from "@/lib/utils";
 
 interface FeedTransitionContextValue {
   isPending: boolean;
-  navigateFeed: (href: string) => void;
+  navigateFeed: (href: string, onStart?: () => void) => void;
 }
 
 const FeedTransitionContext =
@@ -26,8 +23,9 @@ export function FeedTransitionProvider({
   const [isPending, startTransition] = React.useTransition();
 
   const navigateFeed = React.useCallback(
-    (href: string) => {
+    (href: string, onStart?: () => void) => {
       startTransition(() => {
+        onStart?.();
         router.push(href, { scroll: false });
       });
     },
@@ -71,25 +69,33 @@ export function FeedResultsContainer({
   children: React.ReactNode;
 }) {
   const ctx = useFeedTransition();
+  const isPending = Boolean(ctx?.isPending);
 
-  if (ctx?.isPending) {
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        aria-label="Updating Bangalore listings"
-        className="flex flex-col gap-6"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Skeleton className="h-4 w-48" />
-          <Skeleton className="h-3.5 w-64 max-w-full" />
+  return (
+    <div
+      aria-busy={isPending || undefined}
+      className="relative flex flex-col gap-6"
+    >
+      {isPending ? (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Updating Bangalore listings"
+          className="pointer-events-none sticky top-14 z-10 h-0.5 w-full overflow-hidden rounded-full bg-primary/15"
+        >
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-primary" />
         </div>
-        <FeedGridSkeleton count={6} />
+      ) : null}
+      <div
+        className={cn(
+          "flex flex-col gap-6 transition-opacity duration-150",
+          isPending && "pointer-events-none opacity-60"
+        )}
+      >
+        {children}
       </div>
-    );
-  }
-
-  return <>{children}</>;
+    </div>
+  );
 }
 
 export function FeedTransitionLink({
