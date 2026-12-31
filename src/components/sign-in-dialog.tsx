@@ -106,6 +106,9 @@ function SignInDialogBody({
 interface SignInDialogProps {
   callbackUrl?: string;
   isGoogleConfigured: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
   triggerLabel?: string;
   triggerVariant?: "default" | "outline" | "secondary" | "ghost";
   triggerSize?: "default" | "sm" | "lg";
@@ -115,25 +118,35 @@ interface SignInDialogProps {
 export function SignInDialog({
   callbackUrl = "/",
   isGoogleConfigured,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+  hideTrigger = false,
   triggerLabel = "Sign in",
   triggerVariant = "default",
   triggerSize = "sm",
   triggerClassName,
 }: SignInDialogProps) {
-  const [open, setOpen] = React.useState(false);
+  const [internalOpen, setInternalOpen] = React.useState(false);
+  const isControlled = controlledOpen !== undefined;
+  const open = isControlled ? controlledOpen : internalOpen;
+  const setOpen = isControlled
+    ? (controlledOnOpenChange ?? (() => {}))
+    : setInternalOpen;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant={triggerVariant}
-          size={triggerSize}
-          className={triggerClassName}
-        >
-          <LogIn className="size-4" />
-          <span>{triggerLabel}</span>
-        </Button>
-      </DialogTrigger>
+      {hideTrigger ? null : (
+        <DialogTrigger asChild>
+          <Button
+            variant={triggerVariant}
+            size={triggerSize}
+            className={triggerClassName}
+          >
+            <LogIn className="size-4" />
+            <span>{triggerLabel}</span>
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-md">
         <SignInDialogBody
           callbackUrl={sanitizeCallbackUrl(callbackUrl)}

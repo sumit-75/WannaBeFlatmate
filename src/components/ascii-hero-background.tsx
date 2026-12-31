@@ -5,6 +5,7 @@ import * as React from "react";
 const ATLAS_CHARS = " .:-=+*#%@│─┌┐└┘├┤┬┴┼╔╗╚╝║═/\\^░▒▓[]";
 const CELL_WIDTH = 9;
 const FRAME_INTERVAL_MS = 100;
+const MOBILE_FRAME_INTERVAL_MS = 280;
 const SCROLL_RESUME_DELAY_MS = 160;
 const ALPHA_BUCKETS = [0.2, 0.45, 0.72, 1] as const;
 
@@ -241,6 +242,9 @@ export function AsciiHeroBackground({
       "(prefers-reduced-motion: reduce)"
     );
     const finePointerQuery = window.matchMedia("(hover: hover)");
+    const mobileViewportQuery = window.matchMedia(
+      "(max-width: 640px), (pointer: coarse)"
+    );
 
     const cellHeight = variant === "footer" ? 14 : 15;
     let width = 0;
@@ -253,6 +257,9 @@ export function AsciiHeroBackground({
     let isVisible = true;
     let isDocumentHidden = document.hidden;
     let isScrolling = false;
+    let isOverlayOpen =
+      document.body.hasAttribute("data-scroll-locked") ||
+      document.body.style.pointerEvents === "none";
     let scrollTimerId: ReturnType<typeof setTimeout> | null = null;
     let isDisposed = false;
 
@@ -661,12 +668,16 @@ export function AsciiHeroBackground({
             kind,
           };
 
-          const shouldAnimate =
-            kind === "beacon" ||
-            (kind === "window" && hash2D(c * 3.7, r * 1.9) > 0.72) ||
-            (kind === "wave" && hash2D(c * 2.3, r * 4.1) > 0.72) ||
-            (kind === "foliage" && hash2D(c * 1.3, r * 5.7) > 0.65) ||
-            (kind === "sky" && hash2D(c * 4.3, r * 2.7) > 0.75);
+          const isMobile = mobileViewportQuery.matches;
+          const shouldAnimate = isMobile
+            ? kind === "beacon" ||
+              (kind === "window" && hash2D(c * 3.7, r * 1.9) > 0.9) ||
+              (kind === "sky" && hash2D(c * 4.3, r * 2.7) > 0.92)
+            : kind === "beacon" ||
+              (kind === "window" && hash2D(c * 3.7, r * 1.9) > 0.72) ||
+              (kind === "wave" && hash2D(c * 2.3, r * 4.1) > 0.72) ||
+              (kind === "foliage" && hash2D(c * 1.3, r * 5.7) > 0.65) ||
+              (kind === "sky" && hash2D(c * 4.3, r * 2.7) > 0.75);
 
           if (shouldAnimate) {
             nextAnimCells.push(cell);
@@ -794,6 +805,7 @@ export function AsciiHeroBackground({
       isVisible &&
       !isDocumentHidden &&
       !isScrolling &&
+      !isOverlayOpen &&
       animCells.length > 0;
 
     const animate = (now: number) => {
@@ -802,7 +814,10 @@ export function AsciiHeroBackground({
         return;
       }
 
-      if (now - lastDrawTime >= FRAME_INTERVAL_MS) {
+      const interval = mobileViewportQuery.matches
+        ? MOBILE_FRAME_INTERVAL_MS
+        : FRAME_INTERVAL_MS;
+      if (now - lastDrawTime >= interval) {
         lastDrawTime = now;
         drawAnimFrame(now);
       }
@@ -823,10 +838,13 @@ export function AsciiHeroBackground({
 
     const updateSize = () => {
       const rect = container.getBoundingClientRect();
-      if (
-        Math.abs(rect.width - width) < 2 &&
-        Math.abs(rect.height - height) < 2
-      ) {
+      const dw = Math.abs(rect.width - width);
+      const dh = Math.abs(rect.height - height);
+      if (dw < 2 && dh < 2) {
+        return;
+      }
+      // Ignore minor mobile browser address-bar height changes when width is unchanged
+      if (width > 0 && dw < 2 && dh < 120 && mobileViewportQuery.matches) {
         return;
       }
       width = rect.width;
@@ -838,6 +856,21 @@ export function AsciiHeroBackground({
 
     const resizeObserver = new ResizeObserver(updateSize);
     resizeObserver.observe(container);
+
+    // Pause animation while a modal dialog, sheet, or menu is open so popups stay silky
+    const bodyObserver = new MutationObserver(() => {
+      const nextOpen =
+        document.body.hasAttribute("data-scroll-locked") ||
+        document.body.style.pointerEvents === "none";
+      if (nextOpen !== isOverlayOpen) {
+        isOverlayOpen = nextOpen;
+        startOrStopLoop();
+      }
+    });
+    bodyObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-scroll-locked", "style"],
+    });
 
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
@@ -932,6 +965,7 @@ export function AsciiHeroBackground({
         clearTimeout(scrollTimerId);
       }
       resizeObserver.disconnect();
+      bodyObserver.disconnect();
       visibilityObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibilityChange);

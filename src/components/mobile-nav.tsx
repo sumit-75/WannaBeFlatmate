@@ -5,15 +5,22 @@ import Link from "next/link";
 import {
   Home,
   LayoutList,
+  Loader2,
+  LogIn,
   LogOut,
   Menu,
   PlusCircle,
   ShieldCheck,
 } from "lucide-react";
+import { toast } from "sonner";
 import { signOutAction } from "@/actions/auth";
 import type { CurrentUser } from "@/lib/auth-utils";
 import { BrandLogoMark, BrandWordmark } from "@/components/brand-logo";
 import { BrowseFeedLink } from "@/components/browse-feed-link";
+import {
+  clearPendingNavigation,
+  startSigningOutSkeleton,
+} from "@/components/navigation-skeleton-overlay";
 import { SignInDialog } from "@/components/sign-in-dialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -34,17 +41,57 @@ export function MobileNav({
   isGoogleConfigured: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
+  const [signInOpen, setSignInOpen] = React.useState(false);
+  const [isSigningOut, startSignOutTransition] = React.useTransition();
+  const userId = user?.id ?? null;
+  const prevUserIdRef = React.useRef<string | null>(userId);
+
+  React.useEffect(() => {
+    if (prevUserIdRef.current !== null && userId === null) {
+      clearPendingNavigation();
+    }
+    prevUserIdRef.current = userId;
+  }, [userId]);
+
+  const handleSignOut = () => {
+    if (isSigningOut) {
+      return;
+    }
+    setOpen(false);
+    startSigningOutSkeleton();
+    startSignOutTransition(async () => {
+      try {
+        await signOutAction();
+      } catch (error) {
+        const digest =
+          typeof error === "object" && error !== null && "digest" in error
+            ? String((error as { digest?: unknown }).digest ?? "")
+            : "";
+        if (digest.startsWith("NEXT_REDIRECT")) {
+          throw error;
+        }
+        clearPendingNavigation();
+        toast.error("Could not sign out. Please try again.");
+      }
+    });
+  };
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <>
+      <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button
           variant="outline"
           size="icon"
+          disabled={isSigningOut}
           className="shrink-0 md:hidden"
-          aria-label="Open navigation menu"
+          aria-label={isSigningOut ? "Signing out" : "Open navigation menu"}
         >
-          <Menu className="size-4" />
+          {isSigningOut ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Menu className="size-4" aria-hidden="true" />
+          )}
         </Button>
       </SheetTrigger>
       <SheetContent
@@ -116,29 +163,50 @@ export function MobileNav({
                   {user.name ?? user.email}
                 </span>
               </div>
-              <form action={signOutAction}>
-                <Button
-                  type="submit"
-                  variant="destructive"
-                  className="w-full justify-start"
-                >
-                  <LogOut className="size-4" />
-                  Sign out
-                </Button>
-              </form>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={isSigningOut}
+                onClick={handleSignOut}
+                className="w-full justify-start text-[13px]"
+              >
+                {isSigningOut ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <LogOut className="size-4" aria-hidden="true" />
+                )}
+                <span>{isSigningOut ? "Signing out..." : "Sign out"}</span>
+              </Button>
             </>
           ) : (
             <>
               <Separator className="my-2" />
-              <SignInDialog
-                isGoogleConfigured={isGoogleConfigured}
-                triggerLabel="Sign in with Google"
-                triggerClassName="w-full justify-center"
-              />
+              <Button
+                type="button"
+                size="sm"
+                className="w-full justify-center"
+                onClick={() => {
+                  setOpen(false);
+                  setSignInOpen(true);
+                }}
+              >
+                <LogIn className="size-4" aria-hidden="true" />
+                <span>Sign in with Google</span>
+              </Button>
             </>
           )}
         </div>
       </SheetContent>
     </Sheet>
+
+    {!user ? (
+      <SignInDialog
+        open={signInOpen}
+        onOpenChange={setSignInOpen}
+        hideTrigger
+        isGoogleConfigured={isGoogleConfigured}
+      />
+    ) : null}
+    </>
   );
 }

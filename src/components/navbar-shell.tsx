@@ -23,7 +23,7 @@ export function NavbarShell({ children }: { children: React.ReactNode }) {
         aria-hidden="true"
         data-scrolled={scrolled ? "true" : "false"}
         className={cn(
-          "pointer-events-none absolute inset-0 transform-gpu bg-background/90 opacity-0 shadow-[0_6px_20px_-10px_rgba(0,0,255,0.14)] backdrop-blur-xs transition-opacity duration-200 ease-out",
+          "pointer-events-none absolute inset-0 transform-gpu bg-background/95 opacity-0 shadow-[0_6px_20px_-10px_rgba(0,0,255,0.14)] transition-opacity duration-150 ease-out sm:bg-background/90 sm:backdrop-blur-xs",
           "data-[scrolled=true]:opacity-100"
         )}
       />

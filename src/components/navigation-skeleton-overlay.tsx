@@ -76,6 +76,7 @@ function RouteSkeletonContent({ targetPath }: { targetPath: string }) {
 interface PendingNavigation {
   targetPath: string;
   fromUrl: string;
+  force?: boolean;
 }
 
 let pendingNavState: PendingNavigation | null = null;
@@ -98,6 +99,18 @@ export function clearPendingNavigation() {
   }
   pendingNavState = null;
   emitNavChange();
+}
+
+export function startSigningOutSkeleton() {
+  if (typeof window === "undefined") {
+    return;
+  }
+  const fromUrl = `${window.location.pathname}${window.location.search}`;
+  setPendingNavigation({
+    targetPath: "/",
+    fromUrl,
+    force: true,
+  });
 }
 
 function setPendingNavigation(next: PendingNavigation) {
@@ -212,8 +225,8 @@ export function NavigationSkeletonOverlay() {
 
   if (
     !pendingNav ||
-    pendingNav.fromUrl !== currentUrl ||
-    pendingNav.targetPath === pathname
+    (!pendingNav.force &&
+      (pendingNav.fromUrl !== currentUrl || pendingNav.targetPath === pathname))
   ) {
     return null;
   }
@@ -222,7 +235,7 @@ export function NavigationSkeletonOverlay() {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading next page"
+      aria-label={pendingNav.force ? "Signing out" : "Loading next page"}
       className="fixed inset-x-0 top-14 bottom-0 z-30 overflow-hidden bg-background"
     >
       <RouteSkeletonContent targetPath={pendingNav.targetPath} />
